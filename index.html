@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero di famiglia</title>
-<!-- build 20261205214219 -->
+<!-- build 20261205220236 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -148,6 +148,9 @@ button.big{border:0;padding:0;cursor:pointer;position:relative}button.big::after
 .gal{width:100%;height:100%;overflow:auto;padding:64px max(16px,4vw) 32px}
 .gal h2{font:700 24px Inter,sans-serif;margin:0 0 16px;color:#fff}
 .gal .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal .dech{font:600 17px Inter,sans-serif;color:#fff;margin:26px 0 10px;scroll-margin-top:12px;display:flex;gap:10px;align-items:baseline}.gal .dech span{font-weight:400;font-size:13px;color:#aab0bd}
+.gal .decjump{margin:0 0 4px;gap:6px}.gal .decjump .btn{height:30px;font-size:13px;padding:0 10px}
+select.decsel{width:100%}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;display:none}
 .toast.on{display:block}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -170,7 +173,7 @@ button.big{border:0;padding:0;cursor:pointer;position:relative}button.big::after
 .tg.old i{border-color:var(--soft)}.tg.old span{opacity:.7}.tg.new i{background:var(--acc)}
 .tg.nm i{border-color:#9aa0ad}.tg.nm span{font-style:italic}
 .chip.plain{padding:3px 12px;cursor:default}
-@media(max-width:600px){.frh{display:none}.frr{grid-template-columns:24px minmax(0,1fr)}.frr .was,.frr input:not([type=checkbox]),.frr textarea,.frr .search{grid-column:2}}
+@media(max-width:600px){.frh{display:none}.frr{grid-template-columns:24px minmax(0,1fr)}.frr .was,.frr input:not([type=checkbox]),.frr textarea,.frr select,.frr .search{grid-column:2}}
 
 
 #lock-screen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px}
@@ -189,27 +192,27 @@ button.big{border:0;padding:0;cursor:pointer;position:relative}button.big::after
   <span class="count mono" id="count"></span>
   <span class="grow"></span>
   <div class="search">
-    <input id="q" type="search" placeholder="Find someone…" autocomplete="off" aria-label="Find someone">
+    <input id="q" type="search" placeholder="Cerca qualcuno…" autocomplete="off" aria-label="Cerca qualcuno">
     <div class="results" id="res" role="listbox"></div>
   </div>
   <div class="tools">
-    <button class="btn" id="zout" aria-label="Zoom out">&minus;</button>
-    <button class="btn" id="zin" aria-label="Zoom in">+</button>
-    <button class="btn" id="fit">Whole tree</button>
-    <button class="btn" id="me">My family</button>
-    <button class="btn" id="undo" hidden title="Undo your last change (Ctrl/Cmd+Z)">↶ Undo</button>
-    <button class="btn" id="gal">Photos <span class="mono" id="pc"></span></button>
-    <button class="btn" id="lock" title="Forget the password on this device">Lock</button>
-    <button class="btn" id="inb" hidden title="Suggestions from relatives, and backups">Suggestions <span class="mono" id="ic"></span></button>
-    <button class="btn" id="exp" hidden title="Save everything (people, photos, tags) as one file for the family app">Export for app</button>
+    <button class="btn" id="zout" aria-label="Rimpicciolisci">&minus;</button>
+    <button class="btn" id="zin" aria-label="Ingrandisci">+</button>
+    <button class="btn" id="fit">Tutto l’albero</button>
+    <button class="btn" id="me">La mia famiglia</button>
+    <button class="btn" id="undo" hidden title="Annulla l’ultima modifica (Ctrl/Cmd+Z)">↶ Annulla</button>
+    <button class="btn" id="gal">Foto <span class="mono" id="pc"></span></button>
+    <button class="btn" id="lock" title="Dimentica la password su questo dispositivo">Blocca</button>
+    <button class="btn" id="inb" hidden title="Suggerimenti dei parenti e copie di sicurezza">Suggerimenti <span class="mono" id="ic"></span></button>
+    <button class="btn" id="exp" hidden title="Salva tutto (persone, foto, tag) in un file per l’app di famiglia">Esporta per l’app</button>
   </div>
 </header>
 <main>
-  <svg id="tree" role="img" aria-label="Family tree"><g id="vp"></g></svg>
-  <div class="state" id="state"><div><b>Opening the family tree…</b>Loading everyone’s names, notes and photos.</div></div>
-  <div class="legend"><i></i>Vanessa’s direct line · zoom in to see photos</div>
+  <svg id="tree" role="img" aria-label="Albero di famiglia"><g id="vp"></g></svg>
+  <div class="state" id="state"><div><b>Apro l’albero di famiglia…</b>Carico nomi, note e foto di tutti.</div></div>
+  <div class="legend"><i></i>Linea diretta · avvicinati per vedere le foto</div>
   <aside class="card" id="card" aria-live="polite">
-    <button class="btn x" id="close" aria-label="Close">&times;</button>
+    <button class="btn x" id="close" aria-label="Chiudi">&times;</button>
     <div id="cardBody"></div>
   </aside>
 </main>
@@ -227,7 +230,7 @@ let people={},unions={},photos={},pos={},selected=null,laidOut=false,gotP=false,
 let db=null,assets=null,canEdit=false;
 const el=(tag,attrs,parent,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e};
 const h=(tag,cls,parent,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e};
-const full=p=>!p||p.unknown?'Unknown':[p.given&&p.given!=='?'?p.given:'?',p.surname].filter(Boolean).join(' ');
+const full=p=>!p||p.unknown?'Sconosciuto':[p.given&&p.given!=='?'?p.given:'?',p.surname].filter(Boolean).join(' ');
 const initials=p=>!p||p.unknown?'?':((p.given||'?')[0]+((p.surname||'')[0]||'')).toUpperCase();
 const blob=id=>'img/'+id;
 const okId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(s);
@@ -235,7 +238,13 @@ const hashOf=id=>id.replace(/_/g,'-');
 const idOf=hs=>{const k=hs.replace(/-/g,'_');return people[k]?k:null};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
 function avatarInto(box,p){box.textContent='';if(p&&okId(p.avatar)){const i=h('img','',box);i.src=blob(p.avatar);i.alt='';i.onerror=()=>{box.textContent=initials(p)}}else box.textContent=initials(p)}
-const photosOf=id=>Object.entries(photos).filter(([k,f])=>Array.isArray(f.people)&&f.people.includes(id)).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')||(a[1].added||0)-(b[1].added||0));
+/* photo periods: decade start year (1890 = before 1900); a 4-digit year in the exact date wins, else the chosen decade */
+const DEC_NOW=Math.floor(new Date().getFullYear()/10)*10;
+function decOf(f){if(!f)return null;const m=String(f.date||'').match(/(?:^|\D)(1[89]\d\d|20\d\d)(?!\d)/);if(m){const y=+m[1];return y<1900?1890:Math.min(Math.floor(y/10)*10,DEC_NOW)}const d=f.decade;return Number.isInteger(d)&&d>=1890&&d<=DEC_NOW?d:null}
+function decLabel(d){if(d==null)return 'Senza data';if(d<1900)return 'Prima del 1900';return 'Anni ’'+String(d%100).padStart(2,'0')+' ('+d+'–'+(d+9>=new Date().getFullYear()?'oggi':d+9)+')'}
+function decSelect(parent,val){const s=h('select','decsel',parent);h('option','',s,'Non so').value='';for(let d=DEC_NOW;d>=1890;d-=10)h('option','',s,decLabel(d)).value=String(d);s.value=val==null?'':String(val);return s}
+const photoOrder=(a,b)=>{const da=decOf(a[1]),db_=decOf(b[1]);if(da!==db_)return da==null?1:db_==null?-1:da-db_;return String(a[1].date||'').localeCompare(String(b[1].date||''))||(a[1].added||0)-(b[1].added||0)};
+const photosOf=id=>Object.entries(photos).filter(([k,f])=>Array.isArray(f.people)&&f.people.includes(id)).sort(photoOrder);
 
 function rel(){const R={};for(const id in people)R[id]={parents:[],partners:[],children:[],sibs:new Set(),notes:[],unions:[]};
   for(const uid in unions){const u=unions[uid];const ps=(u.partners||[]).filter(x=>people[x]),cs=(u.children||[]).filter(x=>people[x]);
@@ -309,7 +318,7 @@ function computeLayout(people,unions,dagre){
 const zoom=d3.zoom().scaleExtent([.06,2.5]).on('zoom',e=>{vp.attr('transform',e.transform);$('tree').classList.toggle('far',e.transform.k<.55)});
 svg.call(zoom).on('dblclick.zoom',null);
 let mode='family',center=ME;
-function legend(){const l=document.querySelector('.legend');if(l&&selected&&people[selected]&&$('tree').classList.contains('focus')){l.textContent='';l.append(h('i'),full(people[selected])+'’s blood line: all ancestors and descendants');return}if(l){l.textContent='';l.append(h('i'));if(mode==='family'){l.append('Family view · click anyone to center on them · ');h('b','',l,'Whole tree');l.append(' shows everyone')}else l.append((people[ME]?full(people[ME]):'Your')+'’s direct line · zoom in to see photos')}}
+function legend(){const l=document.querySelector('.legend');if(l&&selected&&people[selected]&&$('tree').classList.contains('focus')){l.textContent='';l.append(h('i'),full(people[selected])+' · linea di sangue: tutti gli antenati e i discendenti');return}if(l){l.textContent='';l.append(h('i'));if(mode==='family'){l.append('Vista famiglia · tocca qualcuno per centrarlo · ');h('b','',l,'Tutto l’albero');l.append(' mostra tutti')}else l.append('Linea diretta di '+(people[ME]?full(people[ME]):'')+' · avvicinati per vedere le foto')}}
 function famLayout(f){const S=new Set([f]);const add=x=>{if(x&&people[x])S.add(x)};
   const ue=Object.entries(unions);const asChild=id=>ue.filter(([k,u])=>(u.children||[]).includes(id));const asPartner=id=>ue.filter(([k,u])=>(u.partners||[]).includes(id));
   const parentsOf=id=>asChild(id).flatMap(([k,u])=>u.partners||[]).filter(x=>people[x]);
@@ -358,7 +367,7 @@ function cardInto(gr,id){const p=people[id];
     if(okId(p.avatar)){const im=el('image',{class:'photo',href:blob(p.avatar),x:10,y:CH/2-20,width:40,height:40,preserveAspectRatio:'xMidYMid slice','clip-path':'url(#avc)'},gr);im.addEventListener('error',()=>im.remove())}
     const fits=(t,max)=>t.length>max?t.slice(0,max-1)+'…':t;const dates=(p.born||p.died)?(p.born||'?')+(p.died?' – '+p.died:''):'';
     const n2=photosOf(id).length;const room=n2?12:15;
-    el('text',{class:'gn',x:60,y:dates?(p.surname?22:30):(p.surname?28:37)},gr,fits(p.unknown?'Unknown':(p.given||'?'),room));
+    el('text',{class:'gn',x:60,y:dates?(p.surname?22:30):(p.surname?28:37)},gr,fits(p.unknown?'Sconosciuto':(p.given||'?'),room));
     if(p.surname)el('text',{class:'sn',x:60,y:dates?38:45},gr,fits(p.surname,17));
     if(dates)el('text',{class:'mt',x:60,y:p.surname?53:46},gr,fits(dates,17));
     if(n2){const bg=el('g',{class:'pc',transform:`translate(${CW-30},8)`},gr);el('rect',{width:22,height:15,rx:7.5},bg);el('text',{x:11,y:11},bg,n2>99?'99':String(n2))}
@@ -385,7 +394,7 @@ function draw(){
     gr.addEventListener('click',ev=>{ev.stopPropagation();select(id)});
     gr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(id)}})}
   vp.attr('data-w',L.width).attr('data-h',L.height);
-  $('count').textContent=Object.values(people).filter(p=>!p.unknown).length+' people · '+Object.keys(unions).length+' couples';
+  $('count').textContent=Object.values(people).filter(p=>!p.unknown).length+' persone · '+Object.keys(unions).length+' coppie';
   if(selected&&people[selected]){mark(selected);if(editing!==selected)renderCard(selected)}
   if(!laidOut){laidOut=true;const hs=idOf(location.hash.slice(1));if(hs)select(hs);else home()}}
 function home(){const W=$('tree').clientWidth,H=$('tree').clientHeight,gh=+vp.attr('data-h'),gw=+vp.attr('data-w'),m=pos[ME];if(!m||gw/gh<W/H*1.5){fit(false);return}
@@ -416,38 +425,38 @@ function closeCard(){$('card').classList.remove('on');selected=null;editing=null
 
 function chip(parent,id,onRemove){const p=people[id];const a=h('a','chip',parent);a.href='#'+hashOf(id);const m=h('span','mini',a);avatarInto(m,p);a.appendChild(document.createTextNode(full(p)));
   a.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();closeOv();select(id)});
-  if(onRemove){const b=h('button','',a,'×');b.setAttribute('aria-label','Remove '+full(p));b.onclick=e=>{e.preventDefault();e.stopPropagation();onRemove()}}return a}
+  if(onRemove){const b=h('button','',a,'×');b.setAttribute('aria-label','Togli '+full(p));b.onclick=e=>{e.preventDefault();e.stopPropagation();onRemove()}}return a}
 
 let editing=null;
-function editPerson(id){const p=people[id];editing=id;const b=$('cardBody');b.textContent='';h('h2','',b,'Edit '+full(p));
+function editPerson(id){const p=people[id];editing=id;const b=$('cardBody');b.textContent='';h('h2','',b,'Modifica '+full(p));
   const fm=h('form','efm',b);const fld=(lab,key,ph,area)=>{const l=h('label','',fm);h('span','',l,lab);const i=h(area?'textarea':'input','',l);if(area)i.rows=6;i.value=(p[key]&&p[key]!=='?')?p[key]:'';if(ph)i.placeholder=ph;i.name=key;return i};
-  const first=fld('First name','given','e.g. Lucia');fld('Surname','surname','');fld('Nickname','nickname','Optional');fld('Born','born','Year or date, e.g. 1921');fld('Died','died','Year or date. Leave empty if living');fld('Place','place','e.g. Montona');fld('Notes','notes','Stories, memories, facts…',true);
-  const row=h('div','row',fm);const sv=h('button','btn pri',row,'Save');sv.type='submit';const cn=h('button','btn',row,'Cancel');cn.type='button';
+  const first=fld('Nome','given','es. Lucia');fld('Cognome','surname','');fld('Soprannome','nickname','Facoltativo');fld('Nato/a','born','Anno o data, es. 1921');fld('Morto/a','died','Anno o data. Vuoto se è vivo/a');fld('Luogo','place','es. Montona');fld('Note','notes','Storie, ricordi, fatti…',true);
+  const row=h('div','row',fm);const sv=h('button','btn pri',row,'Salva');sv.type='submit';const cn=h('button','btn',row,'Annulla');cn.type='button';
   cn.onclick=()=>{editing=null;renderCard(id)};
   fm.onsubmit=async e=>{e.preventDefault();const d={};['given','surname','nickname','born','died','place','notes'].forEach(k=>{const v=fm.elements[k].value.trim();d[k]=v||null});
-    if(d.given)d.unknown=false;sv.disabled=true;sv.textContent='Saving…';
-    try{await ddoc('people/'+id).update(d);editing=null;toast('Saved');renderCard(id)}catch(err){sv.disabled=false;sv.textContent='Save';toast('Couldn’t save. Try again.')}};
+    if(d.given)d.unknown=false;sv.disabled=true;sv.textContent='Salvo…';
+    try{await ddoc('people/'+id).update(d);editing=null;toast('Salvato');renderCard(id)}catch(err){sv.disabled=false;sv.textContent='Salva';toast('Non sono riuscito a salvare. Riprova.')}};
   setTimeout(()=>first.focus(),0)}
 function renderCard(id){if(editing&&editing!==id)editing=null;const p=people[id],r=R[id];const b=$('cardBody');b.textContent='';
-  const prev=backStack.filter(x=>people[x]).pop();if(prev){const bk=h('button','btn back',b,'‹ Back to '+full(people[prev]));bk.onclick=goBack}
-  const hd=h('div','hd',b);const av=h(canEdit?'button':'div','big',hd);avatarInto(av,p);if(canEdit){av.classList.add('edit');av.title='Change profile picture';av.setAttribute('aria-label','Change profile picture');av.onclick=()=>openAvatarPicker(id)}const t=h('div','',hd);h('h2','',t,full(p));
-  const meta=[];if(p.nickname)meta.push('“'+p.nickname+'”');if(p.born)meta.push('b. '+p.born);if(p.died)meta.push('d. '+p.died);if(p.place)meta.push(p.place);if(id===ME)meta.push('you');
+  const prev=backStack.filter(x=>people[x]).pop();if(prev){const bk=h('button','btn back',b,'‹ Torna a '+full(people[prev]));bk.onclick=goBack}
+  const hd=h('div','hd',b);const av=h(canEdit?'button':'div','big',hd);avatarInto(av,p);if(canEdit){av.classList.add('edit');av.title='Cambia foto profilo';av.setAttribute('aria-label','Cambia foto profilo');av.onclick=()=>openAvatarPicker(id)}const t=h('div','',hd);h('h2','',t,full(p));
+  const meta=[];if(p.nickname)meta.push('“'+p.nickname+'”');if(p.born)meta.push('n. '+p.born);if(p.died)meta.push('m. '+p.died);if(p.place)meta.push(p.place);if(id===ME)meta.push('sei tu');
   if(meta.length)h('p','meta mono',t,meta.join(' · '));
-  if(mode==='all'){const fv=h('button','btn',t,'Show family');fv.style.cssText='height:30px;margin:6px 6px 0 0;font-size:13px';fv.onclick=()=>{mode='family';vp.selectAll('*').remove();center=id;laidOut=true;draw();famCam(false)}}
-  if(canEdit){const eb=h('button','btn',t,'Edit details');eb.style.cssText='height:30px;margin-top:6px;font-size:13px';eb.onclick=()=>editPerson(id)}
-  const ph=photosOf(id);const h3=h('h3','',b,'Photos '+(ph.length?'('+ph.length+')':''));
-  if(canEdit){const add=h('button','btn',h3,'+ Add');add.style.height='32px';add.onclick=()=>pickFiles([id])}
-  if(ph.length){const g=h('div','grid',b);ph.forEach(([pid,f],i)=>{const bt=h('button','',g);bt.setAttribute('aria-label','Open photo '+(i+1));const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';bt.onclick=()=>openPhoto(ph.map(x=>x[0]),i)})}
-  else h('div','empty',b,canEdit?'No photos yet. Add some and tag who’s in them.':'No photos yet.');
+  if(mode==='all'){const fv=h('button','btn',t,'Mostra famiglia');fv.style.cssText='height:30px;margin:6px 6px 0 0;font-size:13px';fv.onclick=()=>{mode='family';vp.selectAll('*').remove();center=id;laidOut=true;draw();famCam(false)}}
+  if(canEdit){const eb=h('button','btn',t,'Modifica dati');eb.style.cssText='height:30px;margin-top:6px;font-size:13px';eb.onclick=()=>editPerson(id)}
+  const ph=photosOf(id);const h3=h('h3','',b,'Foto '+(ph.length?'('+ph.length+')':''));
+  if(canEdit){const add=h('button','btn',h3,'+ Aggiungi');add.style.height='32px';add.onclick=()=>pickFiles([id])}
+  if(ph.length){const g=h('div','grid',b);ph.forEach(([pid,f],i)=>{const bt=h('button','',g);bt.setAttribute('aria-label','Apri foto '+(i+1));const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';bt.onclick=()=>openPhoto(ph.map(x=>x[0]),i)})}
+  else h('div','empty',b,canEdit?'Ancora nessuna foto. Aggiungine e segna chi c’è.':'Ancora nessuna foto.');
   const stories=Array.isArray(p.stories)?p.stories.filter(x=>x&&typeof x.text==='string'):[];
-  if(p.notes||r.notes.length||stories.length){h('h3','',b,'Notes');if(p.notes)h('p','note',b,p.notes);stories.forEach((x,i)=>{const n=h('p','note',b);const sm=h('small','',n,'From '+(x.by||'family')+(x.at?' · '+new Date(+x.at).getFullYear():''));if(canEdit){const del=h('button','btn',sm,'Remove');del.style.cssText='height:24px;font-size:12px;margin-left:8px;padding:0 8px';del.onclick=async()=>{try{await ddoc('people/'+id).update({stories:stories.filter((y,j)=>j!==i)})}catch(e){toast('Couldn’t remove it.')}}}n.appendChild(document.createTextNode(x.text))});[...new Set(r.notes)].forEach(x=>{const n=h('p','note',b);h('small','',n,'Family note');n.appendChild(document.createTextNode(x))})}
+  if(p.notes||r.notes.length||stories.length){h('h3','',b,'Note');if(p.notes)h('p','note',b,p.notes);stories.forEach((x,i)=>{const n=h('p','note',b);const sm=h('small','',n,'Da '+(x.by||'famiglia')+(x.at?' · '+new Date(+x.at).getFullYear():''));if(canEdit){const del=h('button','btn',sm,'Togli');del.style.cssText='height:24px;font-size:12px;margin-left:8px;padding:0 8px';del.onclick=async()=>{try{await ddoc('people/'+id).update({stories:stories.filter((y,j)=>j!==i)})}catch(e){toast('Non sono riuscito a toglierlo.')}}}n.appendChild(document.createTextNode(x.text))});[...new Set(r.notes)].forEach(x=>{const n=h('p','note',b);h('small','',n,'Nota di famiglia');n.appendChild(document.createTextNode(x))})}
   const group=(title,ids,rm)=>{ids=[...new Set(ids)];if(!ids.length)return;h('h3','',b,title);const w=h('div','chips',b);ids.forEach(x=>chip(w,x,canEdit&&rm?()=>rm(x):null))};
-  group('Parents',r.parents,x=>unlinkParent(id,x));group(r.partners.length>1?'Partners':'Partner',r.partners,x=>unlinkPartner(id,x));group('Children',r.children,x=>unlinkParent(x,id));group('Brothers and sisters',[...r.sibs]);
-  if(!r.parents.length&&!r.partners.length&&!r.children.length)h('p','meta',b,'No relatives recorded yet.');
-  if(canEdit){h('h3','',b,'Add a relative');const row=h('div','row',b);
-    [['child','+ Child'],['partner','+ Partner'],['parent','+ Parent']].forEach(([k,l])=>{const bt=h('button','btn',row,l);bt.onclick=()=>addRelative(id,k)});
-    const rmv=h('button','btn del',b,'Delete '+(p.given||'this person')+' from the tree');rmv.style.marginTop='18px';
-    rmv.onclick=()=>{if(rmv.dataset.sure!=='1'){rmv.dataset.sure='1';rmv.textContent='Click again to delete for good';return}deletePerson(id)}}
+  group('Genitori',r.parents,x=>unlinkParent(id,x));group(r.partners.length>1?'Partner':'Partner',r.partners,x=>unlinkPartner(id,x));group('Figli',r.children,x=>unlinkParent(x,id));group('Fratelli e sorelle',[...r.sibs]);
+  if(!r.parents.length&&!r.partners.length&&!r.children.length)h('p','meta',b,'Nessun parente registrato.');
+  if(canEdit){h('h3','',b,'Aggiungi un parente');const row=h('div','row',b);
+    [['child','+ Figlio/a'],['partner','+ Partner'],['parent','+ Genitore']].forEach(([k,l])=>{const bt=h('button','btn',row,l);bt.onclick=()=>addRelative(id,k)});
+    const rmv=h('button','btn del',b,'Elimina '+(p.given||'questa persona')+' dall’albero');rmv.style.marginTop='18px';
+    rmv.onclick=()=>{if(rmv.dataset.sure!=='1'){rmv.dataset.sure='1';rmv.textContent='Tocca di nuovo per eliminare per sempre';return}deletePerson(id)}}
   window.__hooks?.card?.(id,b)}
 
 /* add / link / remove people */
@@ -455,29 +464,29 @@ const unionsWith=(id,role)=>Object.entries(unions).filter(([k,u])=>(u[role]||[])
 function newId(g,sn){const base=norm((g||'person')+'_'+(sn||'')).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'person';let id=base,i=2;while(people[id])id=base+'_'+(i++);return id}
 const newUid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function addRelative(id,kind){editing=id;const p=people[id],b=$('cardBody');b.textContent='';const who=p.given||full(p);
-  h('h2','',b,{child:'Add a child of ',partner:'Add a partner of ',parent:'Add a parent of '}[kind]+full(p));
+  h('h2','',b,{child:'Aggiungi un figlio o una figlia di ',partner:'Aggiungi un partner di ',parent:'Aggiungi un genitore di '}[kind]+full(p));
   const fm=h('form','efm',b);let pickU=null;
-  if(kind==='child'){const us=unionsWith(id,'partners');if(us.length){const l=h('label','',fm);h('span','',l,'Other parent');const sel=h('select','',l);
-      us.forEach(([k,u])=>{const o=h('option','',sel,(u.partners||[]).filter(x=>x!==id&&people[x]).map(x=>full(people[x])).join(' & ')||'Not known');o.value=k});
-      const o=h('option','',sel,'Someone else / not known (new family branch)');o.value='';pickU=sel}}
-  if(kind==='parent'){const pu=unionsWith(id,'children');if(pu.length&&(pu[0][1].partners||[]).filter(x=>people[x]).length>=2){h('p','meta',fm,who+' already has two parents in the tree. Remove one first.');
-    const cn=h('button','btn',fm,'Back');cn.type='button';cn.onclick=()=>{editing=null;renderCard(id)};return}}
-  const mode=h('div','row',fm);const bNew=h('button','btn pri',mode,'New person');bNew.type='button';const bOld=h('button','btn',mode,'Someone already in the tree');bOld.type='button';
-  const pNew=h('div','efm',fm);pNew.style.marginTop='0';const lg=h('label','',pNew);h('span','',lg,'First name');const g=h('input','',lg);g.name='given';
-  const ls=h('label','',pNew);h('span','',ls,'Surname');const sn=h('input','',ls);sn.name='surname';if(kind==='child'&&p.surname)sn.value=p.surname;
-  const lb=h('label','',pNew);h('span','',lb,'Born (optional)');const bo=h('input','',lb);bo.placeholder='Year or date';
-  const pOld=h('div','search',fm);pOld.style.cssText='width:100%;display:none';const q=h('input','',pOld);q.placeholder='Search by name…';const rs=h('div','results',pOld);let oldId=null;const picked=h('p','meta',fm,'');
-  wireSearch(q,rs,x=>{oldId=x;picked.textContent='Selected: '+full(people[x])});
+  if(kind==='child'){const us=unionsWith(id,'partners');if(us.length){const l=h('label','',fm);h('span','',l,'Altro genitore');const sel=h('select','',l);
+      us.forEach(([k,u])=>{const o=h('option','',sel,(u.partners||[]).filter(x=>x!==id&&people[x]).map(x=>full(people[x])).join(' & ')||'Non si sa');o.value=k});
+      const o=h('option','',sel,'Qualcun altro / non si sa (nuovo ramo)');o.value='';pickU=sel}}
+  if(kind==='parent'){const pu=unionsWith(id,'children');if(pu.length&&(pu[0][1].partners||[]).filter(x=>people[x]).length>=2){h('p','meta',fm,who+' ha già due genitori nell’albero. Togline prima uno.');
+    const cn=h('button','btn',fm,'Indietro');cn.type='button';cn.onclick=()=>{editing=null;renderCard(id)};return}}
+  const mode=h('div','row',fm);const bNew=h('button','btn pri',mode,'Persona nuova');bNew.type='button';const bOld=h('button','btn',mode,'Qualcuno già nell’albero');bOld.type='button';
+  const pNew=h('div','efm',fm);pNew.style.marginTop='0';const lg=h('label','',pNew);h('span','',lg,'Nome');const g=h('input','',lg);g.name='given';
+  const ls=h('label','',pNew);h('span','',ls,'Cognome');const sn=h('input','',ls);sn.name='surname';if(kind==='child'&&p.surname)sn.value=p.surname;
+  const lb=h('label','',pNew);h('span','',lb,'Nato/a (facoltativo)');const bo=h('input','',lb);bo.placeholder='Anno o data';
+  const pOld=h('div','search',fm);pOld.style.cssText='width:100%;display:none';const q=h('input','',pOld);q.placeholder='Cerca per nome…';const rs=h('div','results',pOld);let oldId=null;const picked=h('p','meta',fm,'');
+  wireSearch(q,rs,x=>{oldId=x;picked.textContent='Scelto: '+full(people[x])});
   let useOld=false;const setMode=o=>{useOld=o;bNew.classList.toggle('pri',!o);bOld.classList.toggle('pri',o);pNew.style.display=o?'none':'';pOld.style.display=o?'':'none';picked.style.display=o?'':'none';(o?q:g).focus()};
   bNew.onclick=()=>setMode(false);bOld.onclick=()=>setMode(true);
-  const row=h('div','row',fm);const sv=h('button','btn pri',row,'Add');sv.type='submit';const cn=h('button','btn',row,'Cancel');cn.type='button';cn.onclick=()=>{editing=null;renderCard(id)};
+  const row=h('div','row',fm);const sv=h('button','btn pri',row,'Aggiungi');sv.type='submit';const cn=h('button','btn',row,'Annulla');cn.type='button';cn.onclick=()=>{editing=null;renderCard(id)};
   fm.onsubmit=async e=>{e.preventDefault();let rid;
-    if(useOld){if(!oldId){toast('Pick someone from the list.');return}rid=oldId;if(rid===id){toast('That’s the same person.');return}}
-    else{if(!g.value.trim()&&!sn.value.trim()){toast('Type at least a first name or surname.');return}}
-    sv.disabled=true;sv.textContent='Adding…';
+    if(useOld){if(!oldId){toast('Scegli qualcuno dall’elenco.');return}rid=oldId;if(rid===id){toast('È la stessa persona.');return}}
+    else{if(!g.value.trim()&&!sn.value.trim()){toast('Scrivi almeno un nome o un cognome.');return}}
+    sv.disabled=true;sv.textContent='Aggiungo…';
     try{if(!useOld){rid=newId(g.value.trim(),sn.value.trim());const d={given:g.value.trim()||'?',surname:sn.value.trim()||null};if(bo.value.trim())d.born=bo.value.trim();if(!g.value.trim())d.unknown=true;await ddoc('people/'+rid).set(d)}
-      await linkRelative(id,kind,rid,pickU?pickU.value:null);editing=null;toast('Added '+full(people[rid]||{given:g.value,surname:sn.value}));renderCard(id)}
-    catch(err){sv.disabled=false;sv.textContent='Add';toast('Couldn’t add. Try again.')}};
+      await linkRelative(id,kind,rid,pickU?pickU.value:null);editing=null;toast('Aggiunto '+full(people[rid]||{given:g.value,surname:sn.value}));renderCard(id)}
+    catch(err){sv.disabled=false;sv.textContent='Aggiungi';toast('Non sono riuscito ad aggiungere. Riprova.')}};
   setTimeout(()=>g.focus(),0)}
 async function linkRelative(id,kind,rid,uid){
   if(kind==='child'){if(uid&&unions[uid]){const u=unions[uid];await ddoc('unions/'+uid).update({children:[...new Set([...(u.children||[]),rid])]})}
@@ -489,16 +498,16 @@ async function linkRelative(id,kind,rid,uid){
 async function unlinkParent(child,parent){try{for(const [k,u] of unionsWith(child,'children')){if(!(u.partners||[]).includes(parent))continue;
     const others=(u.partners||[]).filter(x=>x!==parent&&people[x]);
     if(others.length){await ddoc('unions/'+k).update({partners:others})}else await ddoc('unions/'+k).update({children:(u.children||[]).filter(x=>x!==child)})}
-  toast(full(people[parent])+' is no longer a parent of '+full(people[child]))}catch(e){toast('Couldn’t change that. Try again.')}}
+  toast(full(people[parent])+' non è più genitore di '+full(people[child]))}catch(e){toast('Non sono riuscito a cambiarlo. Riprova.')}}
 async function unlinkPartner(a,bb){try{for(const [k,u] of unionsWith(a,'partners')){if(!(u.partners||[]).includes(bb))continue;
     if((u.children||[]).length)await ddoc('unions/'+k).update({partners:(u.partners||[]).filter(x=>x!==bb)});else await ddoc('unions/'+k).delete()}
-  toast('Removed the link between '+full(people[a])+' and '+full(people[bb]))}catch(e){toast('Couldn’t change that. Try again.')}}
-async function deletePerson(id){if(id===ME){toast('You can’t delete yourself from the tree.');return}
+  toast('Tolto il legame tra '+full(people[a])+' e '+full(people[bb]))}catch(e){toast('Non sono riuscito a cambiarlo. Riprova.')}}
+async function deletePerson(id){if(id===ME){toast('Non puoi eliminare te stessa dall’albero.');return}
   try{for(const [k,u] of Object.entries(unions)){const ps=(u.partners||[]).filter(x=>x!==id),cs=(u.children||[]).filter(x=>x!==id);
       if(ps.length===(u.partners||[]).length&&cs.length===(u.children||[]).length)continue;
       if(!ps.length||(!cs.length&&ps.length<2))await ddoc('unions/'+k).delete();else await ddoc('unions/'+k).update({partners:ps,children:cs})}
     for(const [k,f] of Object.entries(photos))if((f.people||[]).includes(id)||(f.tags||[]).some(t=>t.id===id))await ddoc('photos/'+k).update({people:(f.people||[]).filter(x=>x!==id),tags:(f.tags||[]).filter(t=>t.id!==id)});
-    const name=full(people[id]);await ddoc('people/'+id).delete();closeCard();toast(name+' deleted')}catch(e){toast('Couldn’t delete. Try again.')}}
+    const name=full(people[id]);await ddoc('people/'+id).delete();closeCard();toast(name+' eliminato/a')}catch(e){toast('Non sono riuscito a eliminare. Riprova.')}}
 
 /* photo viewer */
 const ov=$('ov');let lbList=[],lbI=0,lbFrom=null,galScroll=0;
@@ -506,13 +515,13 @@ function closeOv(){ov.classList.remove('on');ov.textContent=''}
 function openPhoto(list,i,from){lbList=list;lbI=i;lbFrom=from||null;renderLb()}
 function lbBack(){if(lbFrom==='gallery')openGallery(true);else if(lbFrom==='avatar'&&people[avTarget])openAvatarPicker(avTarget);else closeOv()}
 function renderLb(){const pid=lbList[lbI],f=photos[pid];if(!f){closeOv();return}ov.textContent='';ov.classList.add('on');
-  const x=h('button','btn x',ov,lbFrom==='gallery'?'‹ Back to all photos':'‹ Back');x.onclick=lbBack;
-  const lb=h('div','lb',ov),st=h('div','stage',lb);const pic=h('div','pic',st);const im=h('img','',pic);im.src=blob(f.asset);im.alt=f.caption||'Family photo';
+  const x=h('button','btn x',ov,lbFrom==='gallery'?'‹ Torna a tutte le foto':'‹ Indietro');x.onclick=lbBack;
+  const lb=h('div','lb',ov),st=h('div','stage',lb);const pic=h('div','pic',st);const im=h('img','',pic);im.src=blob(f.asset);im.alt=f.caption||'Foto di famiglia';
   const tags=(Array.isArray(f.tags)?f.tags:[]).filter(t=>people[t.id]&&t.x>=0&&t.x<=1&&t.y>=0&&t.y<=1);
   if(hideTags)pic.classList.add('hide-tags');
   tags.forEach(t=>{const d=h('div','tg',pic);d.style.left=(t.x*100)+'%';d.style.top=(t.y*100)+'%';d.dataset.id=t.id;h('i','',d);const sp=h('span','',d,full(people[t.id]));
     if(!canEdit){sp.onclick=e=>{e.stopPropagation();closeOv();select(t.id)};return}
-    d.classList.add('ed');const del=h('b','tx',d,'×');del.title='Remove this tag';del.setAttribute('role','button');del.setAttribute('aria-label','Remove tag for '+full(people[t.id]));
+    d.classList.add('ed');const del=h('b','tx',d,'×');del.title='Togli questo nome';del.setAttribute('role','button');del.setAttribute('aria-label','Togli il nome di '+full(people[t.id]));
     del.onclick=e=>{e.stopPropagation();saveTags(pid,tags.filter(z=>z!==t),(f.people||[]).filter(y=>y!==t.id))};
     d.addEventListener('pointerdown',e=>{if(e.target===del||e.button>0)return;e.preventDefault();e.stopPropagation();const r=im.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,onName=e.target===sp;let moved=false,nx=t.x,ny=t.y;
       try{d.setPointerCapture(e.pointerId)}catch(_){}
@@ -522,61 +531,67 @@ function renderLb(){const pid=lbList[lbI],f=photos[pid];if(!f){closeOv();return}
         if(moved)saveTags(pid,tags.map(z=>z===t?{id:t.id,x:+nx.toFixed(4),y:+ny.toFixed(4)}:z),f.people||[]);else if(onName){closeOv();select(t.id)}};
       d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)})});
   const names=(Array.isArray(f.names)?f.names:[]).filter(t=>t&&typeof t.name==='string'&&t.x>=0&&t.x<=1&&t.y>=0&&t.y<=1);
-  names.forEach(t=>{const d=h('div','tg nm',pic);d.style.left=(t.x*100)+'%';d.style.top=(t.y*100)+'%';h('i','',d);h('span','',d,t.name);if(canEdit){const del=h('b','tx',d,'×');del.title='Remove this name';del.onclick=e=>{e.stopPropagation();ddoc('photos/'+pid).update({names:names.filter(z=>z!==t)}).catch(()=>toast('Couldn’t update tags.'))}}});
-  const bar=h('div','stbar',st);{const dl=h('button','btn',bar,'↓ Download');dl.title='Download this photo';dl.onclick=()=>downloadPhoto(f,pid)}if(tags.length){const tb=h('button','btn',bar,hideTags?'Show names':'Hide names');tb.onclick=()=>{hideTags=!hideTags;renderLb()}}
+  names.forEach(t=>{const d=h('div','tg nm',pic);d.style.left=(t.x*100)+'%';d.style.top=(t.y*100)+'%';h('i','',d);h('span','',d,t.name);if(canEdit){const del=h('b','tx',d,'×');del.title='Togli questo nome';del.onclick=e=>{e.stopPropagation();ddoc('photos/'+pid).update({names:names.filter(z=>z!==t)}).catch(()=>toast('Non sono riuscito ad aggiornare i nomi.'))}}});
+  const bar=h('div','stbar',st);{const dl=h('button','btn',bar,'↓ Scarica');dl.title='Scarica questa foto';dl.onclick=()=>downloadPhoto(f,pid)}if(tags.length){const tb=h('button','btn',bar,hideTags?'Mostra nomi':'Nascondi nomi');tb.onclick=()=>{hideTags=!hideTags;renderLb()}}
   if(canEdit){pic.classList.add('edit');
     const clearTmp=()=>pic.querySelectorAll('.pop,.tg.tmp').forEach(n=>n.remove());st.addEventListener('pointerdown',e=>{if(!e.target.closest('.pic'))clearTmp()});
     pic.addEventListener('click',e=>{if(e.target.closest('.tg,.pop'))return;clearTmp();const r=im.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;
       const pop=h('div','pop',pic);pop.style.left=(x*100)+'%';pop.style.top=(y*100)+'%';const d=h('div','tg tmp',pic);d.style.left=(x*100)+'%';d.style.top=(y*100)+'%';h('i','',d);
-      const inp=h('input','',pop);inp.placeholder='Who is this?';inp.setAttribute('aria-label','Who is this?');const rs=h('div','results',pop);
+      const inp=h('input','',pop);inp.placeholder='Chi è?';inp.setAttribute('aria-label','Chi è?');const rs=h('div','results',pop);
       const cancel=()=>{pop.remove();d.remove()};inp.addEventListener('blur',()=>setTimeout(()=>{if(pop.isConnected&&!pop.contains(document.activeElement)&&!inp.value.trim())cancel()},200));inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
       wireSearch(inp,rs,id=>{const nt=tags.filter(t=>t.id!==id).concat([{id,x:+x.toFixed(4),y:+y.toFixed(4)}]);const np=[...new Set([...(f.people||[]),id])];
         saveTags(pid,nt,np)},true);setTimeout(()=>inp.focus(),0)})}
-  if(lbList.length>1){const l=h('button','nav l',st,'‹'),r=h('button','nav r',st,'›');l.setAttribute('aria-label','Previous');r.setAttribute('aria-label','Next');
+  if(lbList.length>1){const l=h('button','nav l',st,'‹'),r=h('button','nav r',st,'›');l.setAttribute('aria-label','Precedente');r.setAttribute('aria-label','Successiva');
     l.onclick=()=>{lbI=(lbI+lbList.length-1)%lbList.length;renderLb()};r.onclick=()=>{lbI=(lbI+1)%lbList.length;renderLb()}}
   const sd=h('div','side',lb);
-  if(canEdit){h('h4','',sd,'Caption');const c=h('textarea','',sd);c.id='cap';c.rows=2;c.value=f.caption||'';
-    h('h4','',sd,'Date or year');const d=h('input','',sd);d.id='pdate';d.placeholder='e.g. 1958 or 1958-06-12';d.value=f.date||'';
-    const save=h('button','btn pri',h('div','row',sd),'Save');save.style.marginTop='8px';
-    save.onclick=async()=>{try{await ddoc('photos/'+pid).update({caption:c.value.trim(),date:d.value.trim()});toast('Saved')}catch(e){toast('Couldn’t save. Try again.')}}}
-  else{if(f.caption)h('p','',sd,f.caption);if(f.date)h('p','meta mono',sd,f.date)}
-  h('h4','',sd,'Who’s in it');const w=h('div','chips',sd);const ppl=(f.people||[]).filter(x=>people[x]);
+  if(canEdit){h('h4','',sd,'Didascalia');const c=h('textarea','',sd);c.id='cap';c.rows=2;c.value=f.caption||'';
+    h('h4','',sd,'Periodo');const pickDec=decSelect(sd,decOf(f));pickDec.id='pdec';
+    h('h4','',sd,'Data esatta (se la sai)');const d=h('input','',sd);d.id='pdate';d.placeholder='es. 12/06/1958 o estate 1982';d.value=f.date||'';
+    d.addEventListener('input',()=>{const x=decOf({date:d.value});if(x!=null)pickDec.value=String(x)});
+    const save=h('button','btn pri',h('div','row',sd),'Salva');save.style.marginTop='8px';
+    save.onclick=async()=>{try{await ddoc('photos/'+pid).update({caption:c.value.trim(),date:d.value.trim(),decade:pickDec.value?+pickDec.value:null});toast('Salvato')}catch(e){toast('Non sono riuscito a salvare. Riprova.')}}}
+  else{if(f.caption)h('p','',sd,f.caption);const dk=decOf(f);if(f.date||dk!=null)h('p','meta mono',sd,[f.date,dk!=null&&!(f.date&&/^\D*\d{4}\D*$/.test(f.date))?decLabel(dk):''].filter(Boolean).join(' · '))}
+  h('h4','',sd,'Chi c’è');const w=h('div','chips',sd);const ppl=(f.people||[]).filter(x=>people[x]);
   ppl.forEach(x=>{const c=chip(w,x,canEdit?()=>saveTags(pid,tags.filter(t=>t.id!==x),ppl.filter(y=>y!==x)):null);
     c.addEventListener('mouseenter',()=>pic.querySelectorAll('.tg').forEach(t=>t.classList.toggle('hl',t.dataset.id===x)));c.addEventListener('mouseleave',()=>pic.querySelectorAll('.tg').forEach(t=>t.classList.remove('hl')))});
-  names.forEach(t=>h('span','chip plain',w,t.name));if(f.by)h('p','hint',sd,'Added by '+f.by);
-  if(!ppl.length&&!names.length)h('p','meta',sd,canEdit?'No one tagged yet. Click a face in the photo to tag them.':'No one tagged yet.');else if(canEdit)h('p','hint',sd,'Click a face to tag someone. Drag a name to move it, or press its × to remove it.');
-  if(canEdit){const s=h('div','search',sd);s.style.width='100%';s.style.marginTop='8px';const inp=h('input','',s);inp.id='tagq';inp.placeholder='Tag someone…';const rs=h('div','results',s);
-    inp.placeholder='Tag someone without a spot…';wireSearch(inp,rs,id=>{if(!ppl.includes(id))saveTags(pid,tags,[...ppl,id])});
-    if(ppl.length){h('h4','',sd,'Use as profile picture for');const w2=h('div','row',sd);ppl.forEach(x=>{const bt=h('button','btn',w2,full(people[x]));if(people[x].avatar===(f.thumb||f.asset))bt.classList.add('pri');bt.onclick=()=>setAvatar(x,f)})}
-    h('h4','',sd,'Remove');const del=h('button','btn del',sd,'Delete this photo');
-    del.onclick=async()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Click again to delete for good';return}
+  names.forEach(t=>h('span','chip plain',w,t.name));if(f.by)h('p','hint',sd,'Aggiunta da '+f.by);
+  if(!ppl.length&&!names.length)h('p','meta',sd,canEdit?'Nessun nome ancora. Tocca un volto nella foto per segnarlo.':'Nessun nome ancora.');else if(canEdit)h('p','hint',sd,'Tocca un volto per segnare chi è. Trascina un nome per spostarlo, o premi × per toglierlo.');
+  if(canEdit){const s=h('div','search',sd);s.style.width='100%';s.style.marginTop='8px';const inp=h('input','',s);inp.id='tagq';inp.placeholder='Segna qualcuno…';const rs=h('div','results',s);
+    inp.placeholder='Segna qualcuno senza punto…';wireSearch(inp,rs,id=>{if(!ppl.includes(id))saveTags(pid,tags,[...ppl,id])});
+    if(ppl.length){h('h4','',sd,'Usa come foto profilo di');const w2=h('div','row',sd);ppl.forEach(x=>{const bt=h('button','btn',w2,full(people[x]));if(people[x].avatar===(f.thumb||f.asset))bt.classList.add('pri');bt.onclick=()=>setAvatar(x,f)})}
+    h('h4','',sd,'Elimina');const del=h('button','btn del',sd,'Elimina questa foto');
+    del.onclick=async()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Tocca di nuovo per eliminare per sempre';return}
       try{for(const x of Object.keys(people))if(people[x].avatar&&(people[x].avatar===f.thumb||people[x].avatar===f.asset))await ddoc('people/'+x).update({avatar:null});
         await ddoc('photos/'+pid).delete();
-        lbList=lbList.filter(y=>y!==pid);if(!lbList.length)closeOv();else{lbI=Math.min(lbI,lbList.length-1);renderLb()}toast('Photo deleted')}catch(e){toast('Couldn’t delete. Try again.')}}}
+        lbList=lbList.filter(y=>y!==pid);if(!lbList.length)closeOv();else{lbI=Math.min(lbI,lbList.length-1);renderLb()}toast('Foto eliminata')}catch(e){toast('Non sono riuscito a eliminare. Riprova.')}}}
   window.__hooks?.photo?.(pid,{pic,im,sd,st,f,tags})}
 let hideTags=false;
 async function downloadPhoto(f,pid){const name=((f.caption||'').trim()||(f.source||'photo')+' '+pid).replace(/[\\/:*?"<>|]+/g,' ').slice(0,80).trim()+'.jpg';
   try{const r=await fetch(blob(f.asset));if(!r.ok)throw new Error('fetch');const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-  catch(e){if(e&&/declin|cancel|denied/i.test(String(e.code||e.message||'')))return;toast('Couldn’t download the photo.')}}
-async function saveTags(pid,tags,list){document.activeElement?.blur?.();try{await ddoc('photos/'+pid).update({tags,people:list})}catch(e){toast('Couldn’t update tags.')}}
-async function setAvatar(id,f){try{await ddoc('people/'+id).update({avatar:f.thumb||f.asset});toast('Profile picture set for '+full(people[id]))}catch(e){toast('Couldn’t set the profile picture.')}}
-function openGallery(keep){ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Close');x.onclick=closeOv;const g0=h('div','gal',ov);
-  const top=h('div','row',g0);h('h2','',top,'All photos');if(canEdit){const a=h('button','btn pri',top,'+ Add photos');a.onclick=()=>pickFiles([])}window.__hooks?.gallery?.(top);
-  const list=Object.entries(photos).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')||(a[1].added||0)-(b[1].added||0));
-  if(!list.length){const e=h('div','empty',g0,canEdit?'No photos yet. Add some, then tag who’s in each one.':'No photos yet.');e.style.color='#cfd3dc';return}
-  const g=h('div','grid',g0);list.forEach(([pid,f],i)=>{const bt=h('button','',g);const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';bt.onclick=()=>{galScroll=g0.scrollTop;openPhoto(list.map(y=>y[0]),i,'gallery')}});if(keep)g0.scrollTop=galScroll}
+  catch(e){if(e&&/declin|cancel|denied/i.test(String(e.code||e.message||'')))return;toast('Non sono riuscito a scaricare la foto.')}}
+async function saveTags(pid,tags,list){document.activeElement?.blur?.();try{await ddoc('photos/'+pid).update({tags,people:list})}catch(e){toast('Non sono riuscito ad aggiornare i nomi.')}}
+async function setAvatar(id,f){try{await ddoc('people/'+id).update({avatar:f.thumb||f.asset});toast('Foto profilo impostata per '+full(people[id]))}catch(e){toast('Non sono riuscito a impostare la foto profilo.')}}
+function openGallery(keep){ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Chiudi');x.onclick=closeOv;const g0=h('div','gal',ov);
+  const top=h('div','row',g0);h('h2','',top,'Tutte le foto');if(canEdit){const a=h('button','btn pri',top,'+ Aggiungi foto');a.onclick=()=>pickFiles([])}window.__hooks?.gallery?.(top);
+  const list=Object.entries(photos).sort(photoOrder);
+  if(!list.length){const e=h('div','empty',g0,canEdit?'Ancora nessuna foto. Aggiungine e segna chi c’è.':'Ancora nessuna foto.');e.style.color='#cfd3dc';return}
+  const groups=[];list.forEach(([pid,f],i)=>{const d=decOf(f);let gr=groups[groups.length-1];if(!gr||gr.d!==d){gr={d,items:[]};groups.push(gr)}gr.items.push(i)});
+  if(groups.length>1){const jb=h('div','row decjump',g0);groups.forEach(gr=>{const b=h('button','btn',jb,(gr.d==null?'Senza data':gr.d<1900?'Prima del 1900':'’'+String(gr.d%100).padStart(2,'0'))+' · '+gr.items.length);b.onclick=()=>gr.el.scrollIntoView({behavior:'smooth',block:'start'})})}
+  groups.forEach(gr=>{gr.el=h('h3','dech',g0,decLabel(gr.d));h('span','',gr.el,gr.items.length+(gr.items.length>1?' foto':' foto'));const g=h('div','grid',g0);
+    gr.items.forEach(i=>{const [pid,f]=list[i];const bt=h('button','',g);const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';bt.onclick=()=>{galScroll=g0.scrollTop;openPhoto(list.map(y=>y[0]),i,'gallery')}})});
+  if(keep)g0.scrollTop=galScroll}
 
 /* profile picture picker */
 let avTarget=null;
-function openAvatarPicker(id){avTarget=id;const p=people[id];ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Close');x.onclick=closeOv;
-  const g0=h('div','gal avp',ov);h('h2','',g0,'Profile picture for '+full(p));
-  const top=h('div','row',g0);const up=h('button','btn pri',top,'Upload a picture');up.onclick=()=>{if(!assets){toast('Only the owner can add photos.');return}$('avfile').value='';$('avfile').click()};
-  if(okId(p.avatar)){const rm=h('button','btn',top,'Remove current picture');rm.onclick=async()=>{try{await ddoc('people/'+id).update({avatar:null});toast('Profile picture removed');closeOv()}catch(e){toast('Couldn’t remove it.')}}}
+function openAvatarPicker(id){avTarget=id;const p=people[id];ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Chiudi');x.onclick=closeOv;
+  const g0=h('div','gal avp',ov);h('h2','',g0,'Foto profilo di '+full(p));
+  const top=h('div','row',g0);const up=h('button','btn pri',top,'Carica una foto');up.onclick=()=>{if(!assets){toast('Solo la proprietaria può aggiungere foto.');return}$('avfile').value='';$('avfile').click()};
+  if(okId(p.avatar)){const rm=h('button','btn',top,'Togli la foto attuale');rm.onclick=async()=>{try{await ddoc('people/'+id).update({avatar:null});toast('Foto profilo tolta');closeOv()}catch(e){toast('Non sono riuscito a toglierlo.')}}}
   const ph=photosOf(id);
-  if(!ph.length){const e=h('p','empty',g0,'No photos of '+(p.given||full(p))+' are tagged yet. Upload one, or tag them in a photo first.');e.style.color='#cfd3dc';return}
-  h('p','hint',g0,'Pick a photo they’re tagged in, then crop it.').style.color='#cfd3dc';
-  const g=h('div','grid',g0);ph.forEach(([pid,f])=>{const bt=h('button','',g);bt.setAttribute('aria-label','Use this photo');const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';
+  if(!ph.length){const e=h('p','empty',g0,'Nessuna foto con '+(p.given||full(p))+'. Caricane una, o segnala prima in una foto.');e.style.color='#cfd3dc';return}
+  h('p','hint',g0,'Scegli una foto in cui c’è, poi ritagliala.').style.color='#cfd3dc';
+  const g=h('div','grid',g0);ph.forEach(([pid,f])=>{const bt=h('button','',g);bt.setAttribute('aria-label','Usa questa foto');const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';
     bt.onclick=()=>chooseAvatar(id,f)})}
 async function squareBlob(src,cx,cy,frac){const bm=await createImageBitmap(src);const side=Math.round(Math.min(bm.width,bm.height)*frac);
   const sx=Math.round(Math.min(Math.max(cx*bm.width-side/2,0),bm.width-side)),sy=Math.round(Math.min(Math.max(cy*bm.height-side*0.45,0),bm.height-side));
@@ -585,26 +600,26 @@ async function squareBlob(src,cx,cy,frac){const bm=await createImageBitmap(src);
 function chooseAvatar(id,f){const t=(Array.isArray(f.tags)?f.tags:[]).find(z=>z.id===id);
   openCropper(id,blob(f.asset),t?t.x:.5,t?t.y:.4,t?.34:.7)}
 $('avfile').addEventListener('change',e=>{const file=e.target.files[0];if(!file||!avTarget)return;openCropper(avTarget,URL.createObjectURL(file),.5,.5,1)});
-function openCropper(id,src,cx,cy,frac){ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'‹ Back');x.onclick=()=>openAvatarPicker(id);
-  const w=h('div','gal avp crp',ov);h('h2','',w,'Crop the picture for '+full(people[id]));
-  h('p','hint',w,'Drag the circle onto the face. Use the slider or scroll to make it bigger or smaller.').style.color='#cfd3dc';
-  const box=h('div','cbox',w);const im=h('img','',box);im.alt='';im.draggable=false;const fr=h('div','cf',box);fr.setAttribute('aria-label','Crop area');
-  const ctl=h('div','row',w);ctl.style.marginTop='12px';h('span','',ctl,'Size').style.color='#cfd3dc';const rg=h('input','',ctl);rg.type='range';rg.min=8;rg.max=100;rg.value=Math.round(frac*100);rg.setAttribute('aria-label','Crop size');
-  const sv=h('button','btn pri',ctl,'Save profile picture');let W=0,H=0;
+function openCropper(id,src,cx,cy,frac){ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'‹ Indietro');x.onclick=()=>openAvatarPicker(id);
+  const w=h('div','gal avp crp',ov);h('h2','',w,'Ritaglia la foto di '+full(people[id]));
+  h('p','hint',w,'Trascina il cerchio sul volto. Usa il cursore per ingrandirlo o rimpicciolirlo.').style.color='#cfd3dc';
+  const box=h('div','cbox',w);const im=h('img','',box);im.alt='';im.draggable=false;const fr=h('div','cf',box);fr.setAttribute('aria-label','Area di ritaglio');
+  const ctl=h('div','row',w);ctl.style.marginTop='12px';h('span','',ctl,'Grandezza').style.color='#cfd3dc';const rg=h('input','',ctl);rg.type='range';rg.min=8;rg.max=100;rg.value=Math.round(frac*100);rg.setAttribute('aria-label','Grandezza ritaglio');
+  const sv=h('button','btn pri',ctl,'Salva foto profilo');let W=0,H=0;
   const fit=()=>{const s=frac*Math.min(W,H);cx=Math.min(Math.max(cx*W,s/2),W-s/2)/W;cy=Math.min(Math.max(cy*H,s/2),H-s/2)/H};
   const draw=()=>{W=im.clientWidth;H=im.clientHeight;if(!W||!H)return;fit();const s=frac*Math.min(W,H);fr.style.width=fr.style.height=s+'px';fr.style.left=(cx*W-s/2)+'px';fr.style.top=(cy*H-s/2)+'px'};
-  im.onload=draw;im.onerror=()=>toast('Couldn’t open that picture.');im.src=src;const ro=new ResizeObserver(draw);ro.observe(box);
+  im.onload=draw;im.onerror=()=>toast('Non riesco ad aprire questa foto.');im.src=src;const ro=new ResizeObserver(draw);ro.observe(box);
   rg.oninput=()=>{frac=rg.value/100;draw()};
   box.addEventListener('wheel',e=>{e.preventDefault();frac=Math.min(1,Math.max(.08,frac*(e.deltaY>0?1.06:.94)));rg.value=Math.round(frac*100);draw()},{passive:false});
   fr.addEventListener('pointerdown',e=>{e.preventDefault();const sx=e.clientX,sy=e.clientY,ox=cx,oy=cy;try{fr.setPointerCapture(e.pointerId)}catch(_){}
     const mv=ev=>{cx=ox+(ev.clientX-sx)/W;cy=oy+(ev.clientY-sy)/H;draw()};const up=()=>{fr.removeEventListener('pointermove',mv);fr.removeEventListener('pointerup',up);fr.removeEventListener('pointercancel',up)};
     fr.addEventListener('pointermove',mv);fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up)});
-  sv.onclick=async()=>{if(!assets){toast('Only the owner can change pictures.');return}sv.disabled=true;sv.textContent='Saving…';
+  sv.onclick=async()=>{if(!assets){toast('Solo la proprietaria può cambiare le foto.');return}sv.disabled=true;sv.textContent='Salvo…';
     try{const nw=im.naturalWidth,nh=im.naturalHeight,side=frac*Math.min(nw,nh),out=Math.round(Math.min(400,side)),c=document.createElement('canvas');c.width=c.height=out;
       c.getContext('2d').drawImage(im,cx*nw-side/2,cy*nh-side/2,side,side,0,0,out,out);
       const b=await new Promise((res,rej)=>c.toBlob(z=>z?res(z):rej(new Error('encode')),'image/jpeg',.88));const A=await assets.upload(b,{type:'image/jpeg'});
-      await ddoc('people/'+id).update({avatar:A.id});ro.disconnect();toast('Profile picture set for '+full(people[id]));closeOv()}
-    catch(e){sv.disabled=false;sv.textContent='Save profile picture';toast('Couldn’t save the picture. Try again.')}}}
+      await ddoc('people/'+id).update({avatar:A.id});ro.disconnect();toast('Foto profilo impostata per '+full(people[id]));closeOv()}
+    catch(e){sv.disabled=false;sv.textContent='Salva foto profilo';toast('Non sono riuscito a salvare la foto. Riprova.')}}}
 
 /* undo */
 let undoing=false,undoStack=[];const UKEY='tree-undo-v1';
@@ -614,33 +629,33 @@ function rec(path){const [c,id]=path.split('/');const m={people,unions,photos}[c
   if(!g||now-g.t>2500){g={t:now,e:[]};undoStack.push(g);if(undoStack.length>40)undoStack.shift()}g.t=now;
   if(!g.e.some(x=>x.p===path))g.e.push({p:path,v:m[id]?JSON.parse(JSON.stringify(m[id])):null});saveUndo()}
 function ddoc(path){const d=db.doc(path);return{set:(...a)=>{rec(path);return d.set(...a)},update:(...a)=>{rec(path);return d.update(...a)},delete:(...a)=>{rec(path);return d.delete(...a)},get:(...a)=>d.get(...a)}}
-async function undo(){const g=undoStack.pop();if(!g){toast('Nothing to undo');return}undoing=true;saveUndo();
-  try{for(const x of g.e.slice().reverse()){if(x.v===null)await db.doc(x.p).delete();else await db.doc(x.p).set(x.v)}editing=null;toast('Undone');if(selected&&people[selected])renderCard(selected)}
-  catch(e){undoStack.push(g);saveUndo();toast('Couldn’t undo. Try again.')}finally{undoing=false}}
+async function undo(){const g=undoStack.pop();if(!g){toast('Niente da annullare');return}undoing=true;saveUndo();
+  try{for(const x of g.e.slice().reverse()){if(x.v===null)await db.doc(x.p).delete();else await db.doc(x.p).set(x.v)}editing=null;toast('Annullato');if(selected&&people[selected])renderCard(selected)}
+  catch(e){undoStack.push(g);saveUndo();toast('Non sono riuscito ad annullare. Riprova.')}finally{undoing=false}}
 $('undo').onclick=undo;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&canEdit&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
 
 /* uploads */
 let pendingTags=[];
-function pickFiles(tags){if(!assets){toast('Only the owner can add photos.');return}pendingTags=tags;$('file').value='';$('file').click()}
+function pickFiles(tags){if(!assets){toast('Solo la proprietaria può aggiungere foto.');return}pendingTags=tags;$('file').value='';$('file').click()}
 async function shrink(file,max,q){const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
   c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q))}
 $('file').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;let ok=0,firstId=null;
-  for(const [i,file] of files.entries()){toast('Uploading '+(i+1)+' of '+files.length+'…');
+  for(const [i,file] of files.entries()){toast('Carico '+(i+1)+' di '+files.length+'…');
     try{const big=await shrink(file,2200,.88),small=await shrink(file,320,.82);const A=await assets.upload(big,{type:'image/jpeg'}),T=await assets.upload(small,{type:'image/jpeg'});
       const ref=db.collection('photos').doc();await ref.set({asset:A.id,thumb:T.id,caption:'',date:'',people:pendingTags.slice(),added:Date.now()});ok++;if(!firstId)firstId=ref.id;
       for(const t of pendingTags)if(people[t]&&!people[t].avatar)await ddoc('people/'+t).update({avatar:T.id})}
-    catch(err){toast((err&&err.code==='too_large')?'That photo is too big.':'Couldn’t read '+file.name+'. Use JPEG or PNG.');await new Promise(r=>setTimeout(r,1500))}}
-  if(ok)toast(ok+(ok>1?' photos added':' photo added')+(pendingTags.length?'':'. Open one to tag who’s in it.'))});
+    catch(err){toast((err&&err.code==='too_large')?'Questa foto è troppo grande.':'Non riesco a leggere '+file.name+'. Usa JPEG o PNG.');await new Promise(r=>setTimeout(r,1500))}}
+  if(ok)toast(ok+(ok>1?' foto aggiunte':' foto aggiunta')+(pendingTags.length?'':'. Aprila per segnare chi c’è.'))});
 
 /* search */
 const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function wireSearch(inp,res,onPick){let act=0;const hide=()=>res.classList.remove('on');
   const show=()=>{const t=norm(inp.value.trim());res.textContent='';if(!t){hide();return}
     const hits=Object.entries(people).filter(([id,p])=>!p.unknown&&norm(full(p)+' '+(p.nickname||'')+' '+(p.place||'')).includes(t)).slice(0,12);act=0;
-    if(!hits.length){const b=h('button','',res,'No one by that name');b.disabled=true}
+    if(!hits.length){const b=h('button','',res,'Nessuno con questo nome');b.disabled=true}
     hits.forEach(([id,p],i)=>{const bt=h('button',i===0?'act':'',res,full(p));bt.setAttribute('role','option');const pr=(R[id]||{}).parents||[];
-      if(pr.length)h('small','',bt,'child of '+pr.map(x=>full(people[x])).join(' & '));bt.onmousedown=ev=>ev.preventDefault();bt.onclick=()=>{onPick(id);inp.value='';hide()}});res.classList.add('on')};
+      if(pr.length)h('small','',bt,'figlio/a di '+pr.map(x=>full(people[x])).join(' & '));bt.onmousedown=ev=>ev.preventDefault();bt.onclick=()=>{onPick(id);inp.value='';hide()}});res.classList.add('on')};
   inp.addEventListener('input',show);inp.addEventListener('focus',show);inp.addEventListener('blur',()=>setTimeout(hide,150));
   inp.addEventListener('keydown',e=>{const bs=res.querySelectorAll('button:not([disabled])');if(e.key==='Escape'){hide();return}if(!bs.length)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[act]?.classList.remove('act');act=(act+(e.key==='ArrowDown'?1:bs.length-1))%bs.length;bs[act].classList.add('act');bs[act].scrollIntoView({block:'nearest'})}
@@ -660,121 +675,122 @@ function makeZip(files){const parts=[],cen=[];let off=0;const enc=new TextEncode
     cen.push(ch.buffer,nm);off+=30+nm.length+d.length}
   const cs=cen.reduce((a,x)=>a+(x.byteLength),0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
-async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=await window.claude?.use('downloads');if(!dl){toast('Downloads aren’t available here.');return}
+async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=await window.claude?.use('downloads');if(!dl){toast('Qui non si può scaricare.');return}
   bt.disabled=true;const ids=new Set();Object.values(photos).forEach(f=>{if(okId(f.asset))ids.add(f.asset);if(okId(f.thumb))ids.add(f.thumb)});Object.values(people).forEach(p=>{if(okId(p.avatar))ids.add(p.avatar)});
   const enc=new TextEncoder(),files=[{name:'data.json',data:enc.encode(JSON.stringify({exportedAt:new Date().toISOString(),people,unions,photos}))}];
   const list=[...ids];let done=0,missing=0;
-  try{for(let i=0;i<list.length;i+=6){await Promise.all(list.slice(i,i+6).map(async id=>{try{const r=await fetch(blob(id));if(!r.ok)throw 0;files.push({name:'assets/'+id,data:new Uint8Array(await r.arrayBuffer())})}catch(e){missing++}done++}));bt.textContent='Exporting… '+Math.round(done/list.length*100)+'%'}
-    bt.textContent='Saving…';const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    await dl.save({filename:'family-app-export-'+stamp+'.zip',data:makeZip(files)});toast(missing?('Saved. '+missing+' picture(s) couldn’t be read.'):'Saved. Tell Claude to update the family app.')}
-  catch(e){if(!(e&&/declin/i.test(String(e.code||''))))toast('Couldn’t save the export.')}
-  finally{bt.disabled=false;bt.textContent='Export for app'}}
+  try{for(let i=0;i<list.length;i+=6){await Promise.all(list.slice(i,i+6).map(async id=>{try{const r=await fetch(blob(id));if(!r.ok)throw 0;files.push({name:'assets/'+id,data:new Uint8Array(await r.arrayBuffer())})}catch(e){missing++}done++}));bt.textContent='Esporto… '+Math.round(done/list.length*100)+'%'}
+    bt.textContent='Salvo…';const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    await dl.save({filename:'family-app-export-'+stamp+'.zip',data:makeZip(files)});toast(missing?('Salvato. '+missing+' foto non leggibili.'):'Salvato. Di’ a Claude di aggiornare l’app di famiglia.')}
+  catch(e){if(!(e&&/declin/i.test(String(e.code||''))))toast('Non sono riuscito a salvare l’esportazione.')}
+  finally{bt.disabled=false;bt.textContent='Esporta per l’app'}}
 $('exp').onclick=exportForApp;
 
 $('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.4);$('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.4);
 window.addEventListener('hashchange',()=>{const x=idOf(location.hash.slice(1));if(x&&x!==selected)select(x)});
 
 function setState(title,msg){stateEl.textContent='';if(!title){stateEl.style.display='none';return}stateEl.style.display='grid';const d=h('div','',stateEl);h('b','',d,title);d.appendChild(document.createTextNode(msg))}
-let pend=null;function soon(){clearTimeout(pend);pend=setTimeout(()=>{if(!gotP||!gotU)return;if(!Object.keys(people).length){setState('The tree is empty','No people have been added yet.');return}setState(null);draw()},60)}
+let pend=null;function soon(){clearTimeout(pend);pend=setTimeout(()=>{if(!gotP||!gotU)return;if(!Object.keys(people).length){setState('L’albero è vuoto','Non ci sono ancora persone.');return}setState(null);draw()},60)}
 function photosChanged(){const n=Object.keys(photos).length;$('pc').textContent=n?String(n):'';if(laidOut)soon();if(ov.classList.contains('on')){if(ov.querySelector('.lb')&&!(ov.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))renderLb();else if(ov.querySelector('.gal')&&!ov.querySelector('.avp'))openGallery(true)}}
 
 /* suggestions from relatives + backups (owner only) */
 let inbox={},backups={},inbView='new',inbOpen=false;
-const KIND={edit:'Edit details',note:'Memory',add:'New relative',flag:'Problem report',tag:'Photo tags',photoinfo:'Photo caption',avatar:'Profile picture',photo:'New photo'};
-const FLD={given:'First name',surname:'Surname',nickname:'Nickname',born:'Born',died:'Died',place:'Place'};
-const REL={child:'child',parent:'parent',partner:'partner'};
-const when=t=>{const d=new Date(+t||0);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
+const KIND={edit:'Modifica dati',note:'Ricordo',add:'Nuovo parente',flag:'Segnalazione',tag:'Nomi su una foto',photoinfo:'Didascalia foto',avatar:'Foto profilo',photo:'Foto nuova'};
+const FLD={given:'Nome',surname:'Cognome',nickname:'Soprannome',born:'Nato/a',died:'Morto/a',place:'Luogo'};
+const REL={child:'figlio o figlia',parent:'genitore',partner:'partner'};
+const when=t=>{const d=new Date(+t||0);return isNaN(d)?'':d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
 const str=(v,n=4000)=>typeof v==='string'?v.trim().slice(0,n):'';
 const okDocId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(s);
 const cleanTags=a=>(Array.isArray(a)?a:[]).filter(t=>t&&+t.x>=0&&+t.x<=1&&+t.y>=0&&+t.y<=1).map(t=>({id:okDocId(t.id)&&people[t.id]?t.id:null,name:str(t.name,80),x:+(+t.x).toFixed(4),y:+(+t.y).toFixed(4)})).filter(t=>t.id||t.name);
 function inboxChanged(){const n=Object.values(inbox).filter(x=>x.status==='new').length;$('ic').textContent=n?String(n):'';$('inb').classList.toggle('pri',n>0);if(inbOpen&&ov.querySelector('.sheet')&&!(ov.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))openInbox()}
-function openInbox(view){if(view)inbView=view;inbOpen=true;ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Close');x.onclick=()=>{inbOpen=false;closeOv()};
-  const s=h('div','sheet',ov);h('h2','',s,'Suggestions from the family');
-  h('p','meta',s,'Nothing a relative sends changes the tree until you approve it here. Tick what you want to keep, fix anything, then press Approve.');
+function openInbox(view){if(view)inbView=view;inbOpen=true;ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Chiudi');x.onclick=()=>{inbOpen=false;closeOv()};
+  const s=h('div','sheet',ov);h('h2','',s,'Suggerimenti dalla famiglia');
+  h('p','meta',s,'Niente di quello che mandano i parenti cambia l’albero finché non lo approvi qui. Spunta quello che vuoi tenere, correggi se serve, poi premi Approva.');
   const tabs=h('div','row tabs',s);const all=Object.entries(inbox).sort((a,b)=>(b[1].at||0)-(a[1].at||0));const nw=all.filter(([k,v])=>v.status==='new'),dn=all.filter(([k,v])=>v.status!=='new');
-  [['new','To review ('+nw.length+')'],['done','Decided ('+dn.length+')'],['backups','Backups ('+Object.keys(backups).length+')']].forEach(([k,l])=>{const b=h('button','btn'+(inbView===k?' pri':''),tabs,l);b.onclick=()=>openInbox(k)});
+  [['new','Da vedere ('+nw.length+')'],['done','Decisi ('+dn.length+')'],['backups','Copie di sicurezza ('+Object.keys(backups).length+')']].forEach(([k,l])=>{const b=h('button','btn'+(inbView===k?' pri':''),tabs,l);b.onclick=()=>openInbox(k)});
   if(inbView==='backups'){renderBackups(s);return}
   const list=inbView==='new'?nw:dn;
-  if(!list.length){h('div','empty',s,inbView==='new'?'No suggestions waiting. When relatives send some, Claude brings them here.':'Nothing decided yet.');return}
-  list.forEach(([sid,it])=>{try{renderItem(s,sid,it)}catch(e){const c=h('div','sg',s);h('p','meta',c,'This suggestion couldn’t be shown.');decideRow(c,sid,it,null)}})}
-function personLink(parent,id,fallback){if(id&&people[id]){chip(h('div','chips',parent),id);return}h('p','meta',parent,(fallback||'Someone')+' (no longer in the tree)')}
-function fieldRows(c,rows){const t=h('div','fr',c);const hd=h('div','frh',t);['','','Now','Suggested'].forEach(x=>h('span','',hd,x));const out=[];
+  if(!list.length){h('div','empty',s,inbView==='new'?'Nessun suggerimento in attesa. Quando i parenti ne mandano, Claude li porta qui.':'Ancora niente di deciso.');return}
+  list.forEach(([sid,it])=>{try{renderItem(s,sid,it)}catch(e){const c=h('div','sg',s);h('p','meta',c,'Questo suggerimento non si può mostrare.');decideRow(c,sid,it,null)}})}
+function personLink(parent,id,fallback){if(id&&people[id]){chip(h('div','chips',parent),id);return}h('p','meta',parent,(fallback||'Qualcuno')+' (non è più nell’albero)')}
+function fieldRows(c,rows){const t=h('div','fr',c);const hd=h('div','frh',t);['','','Ora','Proposto'].forEach(x=>h('span','',hd,x));const out=[];
   rows.forEach(r=>{const row=h('label','frr',t);const cb=h('input','',row);cb.type='checkbox';cb.checked=r.on!==false;h('b','',row,r.label);h('span','was',row,r.now||'—');
-    const inp=h(r.area?'textarea':'input','',row);if(r.area)inp.rows=3;inp.value=r.val||'';inp.addEventListener('input',()=>{cb.checked=true});out.push({key:r.key,cb,inp})});return out}
+    const inp=r.dec?decSelect(row,r.val):h(r.area?'textarea':'input','',row);if(r.area)inp.rows=3;if(!r.dec)inp.value=r.val||'';inp.addEventListener(r.dec?'change':'input',()=>{cb.checked=true});out.push({key:r.key,cb,inp,dec:!!r.dec})});return out}
+const okDec=v=>Number.isInteger(v)&&v>=1890&&v<=DEC_NOW?v:null;const fval=x=>x.dec?(x.inp.value?+x.inp.value:null):x.inp.value.trim();
 function tagPreview(c,f,tags){if(!f)return;const pic=h('div','pic sm',c);const im=h('img','',pic);im.src=blob(f.asset);im.alt='';
   (f.tags||[]).filter(t=>people[t.id]).forEach(t=>{const d=h('div','tg old',pic);d.style.left=t.x*100+'%';d.style.top=t.y*100+'%';h('i','',d);h('span','',d,full(people[t.id]))});
   tags.forEach((t,i)=>{const d=h('div','tg new',pic);d.style.left=t.x*100+'%';d.style.top=t.y*100+'%';h('i','',d);h('span','',d,(i+1)+'. '+(t.id?full(people[t.id]):t.name))})}
-function tagRows(c,tags){const out=[];tags.forEach((t,i)=>{const row=h('div','frr tr',c);const cb=h('input','',row);cb.type='checkbox';cb.checked=true;cb.setAttribute('aria-label','Keep tag '+(i+1));h('b','',row,String(i+1)+'.');
-    const st={id:t.id,name:t.name,x:t.x,y:t.y,cb};const who=h('span','',row);const s=h('div','search',row);s.style.width='100%';const q=h('input','',s);q.placeholder='Link to someone in the tree…';const rs=h('div','results',s);
-    const show=()=>{who.textContent=st.id?full(people[st.id]):'“'+st.name+'” (not in the tree, shown as a name)'};show();wireSearch(q,rs,id=>{st.id=id;cb.checked=true;show()});out.push(st)});return out}
-function renderItem(s,sid,it){const c=h('div','sg',s);const top=h('div','sgh',c);h('b','',top,KIND[it.kind]||'Suggestion');h('span','meta',top,'from '+(str(it.by,80)||'someone')+' · '+when(it.at));
-  if(it.status!=='new')h('span','badge '+(it.status==='rejected'?'no':'ok'),top,it.status==='rejected'?'Not used':it.status==='partial'?'Partly approved':it.status==='handled'?'Handled':'Approved');
+function tagRows(c,tags){const out=[];tags.forEach((t,i)=>{const row=h('div','frr tr',c);const cb=h('input','',row);cb.type='checkbox';cb.checked=true;cb.setAttribute('aria-label','Tieni il nome '+(i+1));h('b','',row,String(i+1)+'.');
+    const st={id:t.id,name:t.name,x:t.x,y:t.y,cb};const who=h('span','',row);const s=h('div','search',row);s.style.width='100%';const q=h('input','',s);q.placeholder='Collega a qualcuno dell’albero…';const rs=h('div','results',s);
+    const show=()=>{who.textContent=st.id?full(people[st.id]):'“'+st.name+'” (non è nell’albero, compare come nome)'};show();wireSearch(q,rs,id=>{st.id=id;cb.checked=true;show()});out.push(st)});return out}
+function renderItem(s,sid,it){const c=h('div','sg',s);const top=h('div','sgh',c);h('b','',top,KIND[it.kind]||'Suggerimento');h('span','meta',top,'da '+(str(it.by,80)||'qualcuno')+' · '+when(it.at));
+  if(it.status!=='new')h('span','badge '+(it.status==='rejected'?'no':'ok'),top,it.status==='rejected'?'Non usato':it.status==='partial'?'Approvato in parte':it.status==='handled'?'Gestito':'Approvato');
   const P=okDocId(it.person)?it.person:null,F=okDocId(it.photo)?photos[it.photo]:null;let get=null;const ro=it.status!=='new';
   if(it.kind==='edit'){personLink(c,P,it.personName);const before=it.before||{},fs=it.fields||{};
     const rows=Object.keys(FLD).filter(k=>k in fs).map(k=>({key:k,label:FLD[k],now:P&&people[P]?(people[P][k]==='?'?'':people[P][k]||''):'',val:str(fs[k],200)}));
     rows.forEach(r=>{if(P&&people[P]&&(str(before[r.key])||'')!==(r.now||''))r.label+=' *'});
-    const f=fieldRows(c,rows);if(rows.some(r=>r.label.endsWith('*')))h('p','hint',c,'* changed in the tree since this was sent');
-    if(it.why)note(c,'Why: ',it.why);
+    const f=fieldRows(c,rows);if(rows.some(r=>r.label.endsWith('*')))h('p','hint',c,'* cambiato nell’albero dopo l’invio');
+    if(it.why)note(c,'Perché: ',it.why);
     get=async()=>{if(!P||!people[P])throw new Error('gone');const d={};f.forEach(x=>{if(x.cb.checked)d[x.key]=x.inp.value.trim()||null});if(!Object.keys(d).length)return 'none';if(d.given)d.unknown=false;await ddoc('people/'+P).update(d);return f.every(x=>x.cb.checked)?'approved':'partial'}}
-  else if(it.kind==='note'){personLink(c,P,it.personName);const f=fieldRows(c,[{key:'text',label:'Memory',now:'',val:str(it.text),area:true}]);if(it.source)note(c,'Where it comes from: ',it.source);
+  else if(it.kind==='note'){personLink(c,P,it.personName);const f=fieldRows(c,[{key:'text',label:'Ricordo',now:'',val:str(it.text),area:true}]);if(it.source)note(c,'Da dove viene: ',it.source);
     get=async()=>{if(!P||!people[P])throw new Error('gone');if(!f[0].cb.checked)return 'none';await addStory(P,f[0].inp.value.trim()+(it.source?'\n('+str(it.source,300)+')':''),it);return 'approved'}}
-  else if(it.kind==='add'){h('p','',c,'Add a '+(REL[it.rel]||'relative')+' of:');personLink(c,P,it.personName);const fs=it.fields||{};
-    const f=fieldRows(c,Object.keys(FLD).map(k=>({key:k,label:FLD[k],now:'',val:str(fs[k],200),on:true})).concat([{key:'text',label:'Notes',now:'',val:str(it.text),area:true}]));
-    let pickU=null;if(it.rel==='child'&&P){const us=unionsWith(P,'partners');if(us.length){const l=h('label','efm',c);h('span','',l,'Other parent');pickU=h('select','',l);
-      us.forEach(([k,u])=>{const o=h('option','',pickU,(u.partners||[]).filter(x=>x!==P&&people[x]).map(x=>full(people[x])).join(' & ')||'Not known');o.value=k});h('option','',pickU,'Someone else / not known').value='';if(it.other&&unions[it.other])pickU.value=it.other}}
-    let ex=null;const s2=h('div','search',c);s2.style.cssText='width:100%;margin-top:8px';const q=h('input','',s2);q.placeholder='Already in the tree? Link to them instead…';const rs=h('div','results',s2);const exl=h('p','meta',c,'');
-    wireSearch(q,rs,id=>{ex=id;exl.textContent='Will link '+full(people[id])+' instead of adding a new person.'});
-    get=async()=>{if(!P||!people[P])throw new Error('gone');if(it.rel==='parent'&&unionsWith(P,'children').some(([k,u])=>(u.partners||[]).filter(x=>people[x]).length>=2)){toast(full(people[P])+' already has two parents. Remove one first, or link this person yourself.');return 'stay'}const v={};f.forEach(x=>{v[x.key]=x.cb.checked?x.inp.value.trim():''});let rid=ex;
-      if(!rid){if(!v.given&&!v.surname){toast('Keep at least a first name or surname.');return 'stay'}rid=newId(v.given,v.surname);const d={given:v.given||'?',surname:v.surname||null};['nickname','born','died','place'].forEach(k=>{if(v[k])d[k]=v[k]});if(!v.given)d.unknown=true;d.addedBy=str(it.by,80);await ddoc('people/'+rid).set(d)}
+  else if(it.kind==='add'){h('p','',c,'Aggiungere come '+(REL[it.rel]||'parente')+' di:');personLink(c,P,it.personName);const fs=it.fields||{};
+    const f=fieldRows(c,Object.keys(FLD).map(k=>({key:k,label:FLD[k],now:'',val:str(fs[k],200),on:true})).concat([{key:'text',label:'Note',now:'',val:str(it.text),area:true}]));
+    let pickU=null;if(it.rel==='child'&&P){const us=unionsWith(P,'partners');if(us.length){const l=h('label','efm',c);h('span','',l,'Altro genitore');pickU=h('select','',l);
+      us.forEach(([k,u])=>{const o=h('option','',pickU,(u.partners||[]).filter(x=>x!==P&&people[x]).map(x=>full(people[x])).join(' & ')||'Non si sa');o.value=k});h('option','',pickU,'Qualcun altro / non si sa').value='';if(it.other&&unions[it.other])pickU.value=it.other}}
+    let ex=null;const s2=h('div','search',c);s2.style.cssText='width:100%;margin-top:8px';const q=h('input','',s2);q.placeholder='È già nell’albero? Collegalo invece…';const rs=h('div','results',s2);const exl=h('p','meta',c,'');
+    wireSearch(q,rs,id=>{ex=id;exl.textContent='Collegherò '+full(people[id])+' invece di aggiungere una persona nuova.'});
+    get=async()=>{if(!P||!people[P])throw new Error('gone');if(it.rel==='parent'&&unionsWith(P,'children').some(([k,u])=>(u.partners||[]).filter(x=>people[x]).length>=2)){toast(full(people[P])+' ha già due genitori. Togline prima uno, o collega tu questa persona.');return 'stay'}const v={};f.forEach(x=>{v[x.key]=x.cb.checked?x.inp.value.trim():''});let rid=ex;
+      if(!rid){if(!v.given&&!v.surname){toast('Tieni almeno un nome o un cognome.');return 'stay'}rid=newId(v.given,v.surname);const d={given:v.given||'?',surname:v.surname||null};['nickname','born','died','place'].forEach(k=>{if(v[k])d[k]=v[k]});if(!v.given)d.unknown=true;d.addedBy=str(it.by,80);await ddoc('people/'+rid).set(d)}
       await linkRelative(P,it.rel==='parent'?'parent':it.rel==='partner'?'partner':'child',rid,pickU?pickU.value:null);if(v.text)await addStory(rid,v.text,it);return 'approved'}}
-  else if(it.kind==='flag'){personLink(c,P,it.personName);h('p','',c,it.issue==='duplicate'?'Says this person appears twice in the tree'+(okDocId(it.dup)&&people[it.dup]?', also as:':'.'):'Says something about this person is wrong.');
+  else if(it.kind==='flag'){personLink(c,P,it.personName);h('p','',c,it.issue==='duplicate'?'Dice che questa persona è due volte nell’albero'+(okDocId(it.dup)&&people[it.dup]?', anche come:':'.'):'Dice che qualcosa su questa persona è sbagliato.');
     if(it.issue==='duplicate'&&okDocId(it.dup)&&people[it.dup])chip(h('div','chips',c),it.dup);if(it.text)note(c,'',it.text);
-    if(!ro)h('p','hint',c,'Fix it yourself with Edit details (or ask Claude to merge duplicates), then mark it handled.');get=async()=>'handled'}
-  else if(it.kind==='tag'){if(!F){h('p','meta',c,'The photo was deleted.')}else{const tags=cleanTags(it.tags);tagPreview(c,F,tags);const st=tagRows(c,tags);
+    if(!ro)h('p','hint',c,'Correggi tu con Modifica dati (o chiedi a Claude di unire i doppioni), poi segnalo come gestito.');get=async()=>'handled'}
+  else if(it.kind==='tag'){if(!F){h('p','meta',c,'La foto è stata eliminata.')}else{const tags=cleanTags(it.tags);tagPreview(c,F,tags);const st=tagRows(c,tags);
     get=async()=>{const f2=photos[it.photo];if(!f2)throw new Error('gone');const keep=st.filter(x=>x.cb.checked);if(!keep.length)return 'none';let tg=(f2.tags||[]).slice(),pp=(f2.people||[]).slice(),nm=(Array.isArray(f2.names)?f2.names:[]).slice();
       keep.forEach(t=>{if(t.id){tg=tg.filter(z=>z.id!==t.id).concat([{id:t.id,x:t.x,y:t.y}]);if(!pp.includes(t.id))pp.push(t.id)}else nm.push({name:t.name,x:t.x,y:t.y})});
       await ddoc('photos/'+it.photo).update({tags:tg,people:pp,names:nm});return keep.length===st.length?'approved':'partial'}}}
-  else if(it.kind==='photoinfo'){if(!F){h('p','meta',c,'The photo was deleted.')}else{tagPreview(c,F,[]);const f=fieldRows(c,[['caption','Caption'],['date','Date or year']].filter(([k])=>typeof it[k]==='string').map(([k,l])=>({key:k,label:l,now:F[k]||'',val:str(it[k],500)})));if(it.why)note(c,'Why: ',it.why);
-    get=async()=>{const d={};f.forEach(x=>{if(x.cb.checked)d[x.key]=x.inp.value.trim()});if(!Object.keys(d).length)return 'none';await ddoc('photos/'+it.photo).update(d);return f.every(x=>x.cb.checked)?'approved':'partial'}}}
-  else if(it.kind==='avatar'){personLink(c,P,it.personName);if(!F){h('p','meta',c,'The photo was deleted.')}else{const t=(F.tags||[]).find(z=>z.id===P);const cv=h('div','big',c);cv.style.margin='8px 0';
+  else if(it.kind==='photoinfo'){if(!F){h('p','meta',c,'La foto è stata eliminata.')}else{tagPreview(c,F,[]);const rows=[['caption','Didascalia'],['date','Data']].filter(([k])=>typeof it[k]==='string').map(([k,l])=>({key:k,label:l,now:F[k]||'',val:str(it[k],500)}));if(okDec(it.decade)!=null)rows.push({key:'decade',label:'Periodo',now:decOf(F)!=null?decLabel(decOf(F)):'',val:okDec(it.decade),dec:true});const f=fieldRows(c,rows);if(it.why)note(c,'Perché: ',it.why);
+    get=async()=>{const d={};f.forEach(x=>{if(x.cb.checked)d[x.key]=fval(x)});if(!Object.keys(d).length)return 'none';await ddoc('photos/'+it.photo).update(d);return f.every(x=>x.cb.checked)?'approved':'partial'}}}
+  else if(it.kind==='avatar'){personLink(c,P,it.personName);if(!F){h('p','meta',c,'La foto è stata eliminata.')}else{const t=(F.tags||[]).find(z=>z.id===P);const cv=h('div','big',c);cv.style.margin='8px 0';
     (async()=>{try{const b=await (await fetch(blob(F.asset))).blob();const sq=await squareBlob(b,t?t.x:.5,t?t.y:.4,t?.34:.7);const i=h('img','',cv);i.src=URL.createObjectURL(sq);cv.dataset.ready='1';cv._b=sq}catch(e){cv.textContent='?'}})();
-    h('p','hint',c,'You can fine-tune the crop afterwards with Change on their picture.');
+    h('p','hint',c,'Puoi sistemare il ritaglio dopo, con Cambia sulla sua foto.');
     get=async()=>{if(!P||!people[P])throw new Error('gone');let b=cv._b;if(!b){const r=await fetch(blob(F.asset));b=await squareBlob(await r.blob(),t?t.x:.5,t?t.y:.4,t?.34:.7)}const A=await assets.upload(b,{type:'image/jpeg'});await ddoc('people/'+P).update({avatar:A.id});return 'approved'}}}
-  else if(it.kind==='photo'){const fl=(it.files||[])[0];if(!fl||!okId(fl.asset)){h('p','meta',c,'The picture didn’t arrive. Ask them to send it again.')}else{const tags=cleanTags(it.tags);tagPreview(c,{asset:fl.asset,tags:[]},tags);
-    const f=fieldRows(c,[{key:'caption',label:'Caption',now:'',val:str(it.caption,500)},{key:'date',label:'Date or year',now:'',val:str(it.date,40)}]);const st=tagRows(c,tags);
-    const also=(Array.isArray(it.people)?it.people:[]).filter(x=>okDocId(x)&&people[x]&&!tags.some(t=>t.id===x));if(also.length){h('p','meta',c,'Also says these people are in it:');const w=h('div','chips',c);also.forEach(x=>chip(w,x))}
+  else if(it.kind==='photo'){const fl=(it.files||[])[0];if(!fl||!okId(fl.asset)){h('p','meta',c,'La foto non è arrivata. Chiedi di rimandarla.')}else{const tags=cleanTags(it.tags);tagPreview(c,{asset:fl.asset,tags:[]},tags);
+    const f=fieldRows(c,[{key:'caption',label:'Didascalia',now:'',val:str(it.caption,500)},{key:'date',label:'Data',now:'',val:str(it.date,40)},{key:'decade',label:'Periodo',now:'',val:okDec(it.decade)??decOf({date:str(it.date,40)}),dec:true}]);const st=tagRows(c,tags);
+    const also=(Array.isArray(it.people)?it.people:[]).filter(x=>okDocId(x)&&people[x]&&!tags.some(t=>t.id===x));if(also.length){h('p','meta',c,'Dice che ci sono anche:');const w=h('div','chips',c);also.forEach(x=>chip(w,x))}
     get=async()=>{const keep=st.filter(x=>x.cb.checked);const tg=[],pp=[...also],nm=[];keep.forEach(t=>{if(t.id){if(!tg.some(z=>z.id===t.id))tg.push({id:t.id,x:t.x,y:t.y});if(!pp.includes(t.id))pp.push(t.id)}else nm.push({name:t.name,x:t.x,y:t.y})});
-      const d={asset:fl.asset,thumb:okId(fl.thumb)?fl.thumb:fl.asset,caption:f[0].cb.checked?f[0].inp.value.trim():'',date:f[1].cb.checked?f[1].inp.value.trim():'',people:pp,tags:tg,names:nm,added:Date.now(),by:str(it.by,80),source:'From '+(str(it.by,80)||'family')};
+      const d={asset:fl.asset,thumb:okId(fl.thumb)?fl.thumb:fl.asset,caption:f[0].cb.checked?f[0].inp.value.trim():'',date:f[1].cb.checked?f[1].inp.value.trim():'',decade:f[2].cb.checked?fval(f[2]):null,people:pp,tags:tg,names:nm,added:Date.now(),by:str(it.by,80),source:'Da '+(str(it.by,80)||'famiglia')};
       await ddoc('photos/'+('s'+sid).slice(0,40)).set(d);return 'approved'}}}
-  else h('p','meta',c,'Unknown kind of suggestion.');
+  else h('p','meta',c,'Tipo di suggerimento sconosciuto.');
   decideRow(c,sid,it,get)}
 function note(c,lead,t){const n=h('p','note',c);if(lead)h('small','',n,lead);n.appendChild(document.createTextNode(str(t)))}
-async function addStory(id,text,it){if(!text)return;const p=people[id];const st=Array.isArray(p&&p.stories)?p.stories.slice():[];st.push({text:text.slice(0,4000),by:str(it.by,80)||'Family',at:+it.at||Date.now()});await ddoc('people/'+id).update({stories:st})}
+async function addStory(id,text,it){if(!text)return;const p=people[id];const st=Array.isArray(p&&p.stories)?p.stories.slice():[];st.push({text:text.slice(0,4000),by:str(it.by,80)||'Famiglia',at:+it.at||Date.now()});await ddoc('people/'+id).update({stories:st})}
 function decideRow(c,sid,it,get){const row=h('div','row',c);row.style.marginTop='10px';
-  if(it.status!=='new'){if(it.decidedAt)h('span','meta',row,'Decided '+when(it.decidedAt));const re=h('button','btn',row,'Move back to review');re.onclick=async()=>{try{await db.doc('inbox/'+sid).update({status:'new',decidedAt:null})}catch(e){toast('Couldn’t change it.')}};return}
-  if(get){const ok=h('button','btn pri',row,it.kind==='flag'?'Mark handled':'Approve');ok.onclick=async()=>{ok.disabled=true;ok.textContent='Saving…';
-    try{await autoBackup();const r=await get();if(r==='stay'){ok.disabled=false;ok.textContent='Approve';return}
-      await db.doc('inbox/'+sid).update({status:r==='none'?'rejected':r,decidedAt:Date.now()});toast(r==='none'?'Nothing was ticked, so it’s marked as not used.':'Done. The tree is updated.')}
-    catch(e){console.error('approve failed',e);ok.disabled=false;ok.textContent='Approve';toast(e&&e.message==='gone'?'That person or photo is no longer in the tree.':'Couldn’t apply it. Try again.')}}}
-  const no=h('button','btn',row,it.kind==='flag'?'Dismiss':'Reject');no.onclick=async()=>{no.disabled=true;try{await db.doc('inbox/'+sid).update({status:'rejected',decidedAt:Date.now()});toast('Marked as not used')}catch(e){no.disabled=false;toast('Couldn’t change it.')}}}
+  if(it.status!=='new'){if(it.decidedAt)h('span','meta',row,'Deciso il '+when(it.decidedAt));const re=h('button','btn',row,'Rimetti da vedere');re.onclick=async()=>{try{await db.doc('inbox/'+sid).update({status:'new',decidedAt:null})}catch(e){toast('Non sono riuscito a cambiarlo.')}};return}
+  if(get){const ok=h('button','btn pri',row,it.kind==='flag'?'Segna come gestito':'Approva');ok.onclick=async()=>{ok.disabled=true;ok.textContent='Salvo…';
+    try{await autoBackup();const r=await get();if(r==='stay'){ok.disabled=false;ok.textContent='Approva';return}
+      await db.doc('inbox/'+sid).update({status:r==='none'?'rejected':r,decidedAt:Date.now()});toast(r==='none'?'Non era spuntato niente, quindi è segnato come non usato.':'Fatto. L’albero è aggiornato.')}
+    catch(e){console.error('approve failed',e);ok.disabled=false;ok.textContent='Approva';toast(e&&e.message==='gone'?'Quella persona o foto non è più nell’albero.':'Non sono riuscito ad applicarlo. Riprova.')}}}
+  const no=h('button','btn',row,it.kind==='flag'?'Ignora':'Rifiuta');no.onclick=async()=>{no.disabled=true;try{await db.doc('inbox/'+sid).update({status:'rejected',decidedAt:Date.now()});toast('Segnato come non usato')}catch(e){no.disabled=false;toast('Non sono riuscito a cambiarlo.')}}}
 /* backups */
 const snapshot=()=>JSON.parse(JSON.stringify({people,unions,photos}));
 async function makeBackup(reason){if(!assets)throw new Error('noassets');const s=snapshot();const b=new Blob([JSON.stringify({at:Date.now(),reason,...s})],{type:'application/json'});
   const A=await assets.upload(b,{type:'application/json'});await db.collection('backups').doc().set({at:Date.now(),asset:A.id,reason,people:Object.keys(s.people).length,unions:Object.keys(s.unions).length,photos:Object.keys(s.photos).length});return A.id}
-async function autoBackup(){const last=Math.max(0,...Object.values(backups).map(b=>+b.at||0));if(Date.now()-last<60*60*1000)return;await makeBackup('Before approving suggestions')}
-function renderBackups(s){h('p','meta',s,'A backup is a full copy of everyone, every family link and every photo’s details. One is saved automatically before you approve suggestions (at most once an hour). Restoring puts the tree back exactly as it was then; the current state is backed up first, so a restore can be undone too.');
-  const row=h('div','row',s);const now=h('button','btn pri',row,'Back up now');now.onclick=async()=>{now.disabled=true;now.textContent='Saving…';try{await makeBackup('Saved by hand');toast('Backup saved')}catch(e){toast('Couldn’t save the backup.')}now.disabled=false;now.textContent='Back up now'};
-  const list=Object.entries(backups).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(!list.length){h('div','empty',s,'No backups yet.');return}
-  list.forEach(([k,b])=>{const c=h('div','sg',s);const t=h('div','sgh',c);h('b','',t,when(b.at));h('span','meta',t,str(b.reason,120)+' · '+(b.people||0)+' people · '+(b.photos||0)+' photos');
-    const r=h('button','btn',c,'Restore this backup');r.onclick=async()=>{if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='Click again to put the tree back to '+when(b.at);return}
-      r.disabled=true;r.textContent='Restoring…';try{await restoreBackup(b,m=>r.textContent=m);toast('Tree restored to '+when(b.at))}catch(e){toast('Couldn’t restore. Nothing important was lost; try again.')}r.disabled=false;r.textContent='Restore this backup';r.dataset.sure=''}})}
-async function restoreBackup(b,progress){if(!okId(b.asset))throw new Error('bad');const snap=await (await fetch(blob(b.asset))).json();await makeBackup('Before restoring the '+when(b.at)+' backup');
+async function autoBackup(){const last=Math.max(0,...Object.values(backups).map(b=>+b.at||0));if(Date.now()-last<60*60*1000)return;await makeBackup('Prima di approvare suggerimenti')}
+function renderBackups(s){h('p','meta',s,'Una copia di sicurezza contiene tutte le persone, tutti i legami e i dati di ogni foto. Se ne salva una da sola prima di approvare suggerimenti (al massimo una volta all’ora). Ripristinarla rimette l’albero esattamente com’era; prima viene salvato lo stato attuale, quindi anche un ripristino si può annullare.');
+  const row=h('div','row',s);const now=h('button','btn pri',row,'Salva una copia ora');now.onclick=async()=>{now.disabled=true;now.textContent='Salvo…';try{await makeBackup('Salvata a mano');toast('Copia salvata')}catch(e){toast('Non sono riuscito a salvare la copia.')}now.disabled=false;now.textContent='Salva una copia ora'};
+  const list=Object.entries(backups).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(!list.length){h('div','empty',s,'Ancora nessuna copia.');return}
+  list.forEach(([k,b])=>{const c=h('div','sg',s);const t=h('div','sgh',c);h('b','',t,when(b.at));h('span','meta',t,str(b.reason,120)+' · '+(b.people||0)+' persone · '+(b.photos||0)+' foto');
+    const r=h('button','btn',c,'Ripristina questa copia');r.onclick=async()=>{if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='Tocca di nuovo per riportare l’albero al '+when(b.at);return}
+      r.disabled=true;r.textContent='Ripristino…';try{await restoreBackup(b,m=>r.textContent=m);toast('Albero riportato al '+when(b.at))}catch(e){toast('Ripristino non riuscito. Non si è perso niente; riprova.')}r.disabled=false;r.textContent='Ripristina questa copia';r.dataset.sure=''}})}
+async function restoreBackup(b,progress){if(!okId(b.asset))throw new Error('bad');const snap=await (await fetch(blob(b.asset))).json();await makeBackup('Prima di ripristinare la copia del '+when(b.at));
   const cur=snapshot();const ops=[];for(const c of ['people','unions','photos']){const want=snap[c]||{},have=cur[c];
     for(const id in want)if(okDocId(id)&&JSON.stringify(want[id])!==JSON.stringify(have[id]))ops.push(()=>db.doc(c+'/'+id).set(want[id]));
     for(const id in have)if(!(id in want))ops.push(()=>db.doc(c+'/'+id).delete())}
-  for(let i=0;i<ops.length;i++){progress('Restoring… '+(i+1)+' of '+ops.length);await ops[i]()}undoStack=[];saveUndo()}
+  for(let i=0;i<ops.length;i++){progress('Ripristino… '+(i+1)+' di '+ops.length);await ops[i]()}undoStack=[];saveUndo()}
 $('inb').onclick=()=>openInbox();
-window.__api={people:()=>people,unions:()=>unions,photos:()=>photos,R:()=>R,full,h,toast,wireSearch,blob,okId,select,closeOv,ov,chip,photosOf,avatarInto,initials,openPhoto,renderLb:()=>renderLb(),renderCard:id=>{editing=null;renderCard(id)},setEditing:id=>{editing=id},squareBlob,shrink,selected:()=>selected,me:()=>ME,setMe:id=>{if(!people[id])return;ME=id;center=id;mode='family';R=rel();computeDirect();vp.selectAll('*').remove();draw();select(id)}};
+window.__api={people:()=>people,unions:()=>unions,photos:()=>photos,R:()=>R,full,h,toast,wireSearch,blob,decOf,decLabel,decSelect,okId,select,closeOv,ov,chip,photosOf,avatarInto,initials,openPhoto,renderLb:()=>renderLb(),renderCard:id=>{editing=null;renderCard(id)},setEditing:id=>{editing=id},squareBlob,shrink,selected:()=>selected,me:()=>ME,setMe:id=>{if(!people[id])return;ME=id;center=id;mode='family';R=rel();computeDirect();vp.selectAll('*').remove();draw();select(id)}};
 
 window.__appReady.then(d=>{people=d.people||{};unions=d.unions||{};photos=d.photos||{};try{const m=localStorage.getItem('fam-me');if(m&&people[m]){ME=m;center=m}}catch(e){}gotP=gotU=true;soon();photosChanged()});
 }
