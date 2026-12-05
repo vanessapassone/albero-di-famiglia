@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero di famiglia</title>
-<!-- build 20261205220236 -->
+<!-- build 20261205221048 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -244,7 +244,7 @@ function decOf(f){if(!f)return null;const m=String(f.date||'').match(/(?:^|\D)(1
 function decLabel(d){if(d==null)return 'Senza data';if(d<1900)return 'Prima del 1900';return 'Anni ’'+String(d%100).padStart(2,'0')+' ('+d+'–'+(d+9>=new Date().getFullYear()?'oggi':d+9)+')'}
 function decSelect(parent,val){const s=h('select','decsel',parent);h('option','',s,'Non so').value='';for(let d=DEC_NOW;d>=1890;d-=10)h('option','',s,decLabel(d)).value=String(d);s.value=val==null?'':String(val);return s}
 const photoOrder=(a,b)=>{const da=decOf(a[1]),db_=decOf(b[1]);if(da!==db_)return da==null?1:db_==null?-1:da-db_;return String(a[1].date||'').localeCompare(String(b[1].date||''))||(a[1].added||0)-(b[1].added||0)};
-const photosOf=id=>Object.entries(photos).filter(([k,f])=>Array.isArray(f.people)&&f.people.includes(id)).sort(photoOrder);
+const photosOf=id=>Object.entries(photos).filter(([k,f])=>Array.isArray(f.people)&&f.people.includes(id)).sort((a,b)=>{const da=decOf(a[1]),db_=decOf(b[1]);return da===db_?0:da==null?1:db_==null?-1:db_-da}); // person card: newest decade first, undated last
 
 function rel(){const R={};for(const id in people)R[id]={parents:[],partners:[],children:[],sibs:new Set(),notes:[],unions:[]};
   for(const uid in unions){const u=unions[uid];const ps=(u.partners||[]).filter(x=>people[x]),cs=(u.children||[]).filter(x=>people[x]);
