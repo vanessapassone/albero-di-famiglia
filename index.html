@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero di famiglia</title>
-<!-- build 20261205221048 -->
+<!-- build 20261205223052 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -372,7 +372,11 @@ function cardInto(gr,id){const p=people[id];
     if(dates)el('text',{class:'mt',x:60,y:p.surname?53:46},gr,fits(dates,17));
     if(n2){const bg=el('g',{class:'pc',transform:`translate(${CW-30},8)`},gr);el('rect',{width:22,height:15,rx:7.5},bg);el('text',{x:11,y:11},bg,n2>99?'99':String(n2))}
 }
-function orth(pts,r=7){let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
+/* remove small sideways jogs (a few px) between two vertical runs: the run after the jog moves over to line up */
+function straighten(src){const pts=src.map(p=>({x:p.x,y:p.y}));for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x;
+    if(Math.abs(b.y-a.y)<0.5&&Math.abs(dx)>0.5&&Math.abs(dx)<18){const bx=b.x;for(let j=i+1;j<pts.length&&Math.abs(pts[j].x-bx)<0.5;j++)pts[j].x=a.x}}
+  return pts.filter((p,i)=>{if(i===0||i===pts.length-1)return true;const a=pts[i-1],c=pts[i+1];return !((Math.abs(a.x-p.x)<0.5&&Math.abs(c.x-p.x)<0.5)||(Math.abs(a.y-p.y)<0.5&&Math.abs(c.y-p.y)<0.5))})}
+function orth(pts,r=7){pts=straighten(pts);let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
   if(!c){d+=`L${b.x} ${b.y}`;break}const l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y);const rr=Math.min(r,l1/2,l2/2);if(rr<1){d+=`L${b.x} ${b.y}`;continue}
   const p1={x:b.x-(b.x-a.x)/l1*rr,y:b.y-(b.y-a.y)/l1*rr},p2={x:b.x+(c.x-b.x)/l2*rr,y:b.y+(c.y-b.y)/l2*rr};d+=`L${p1.x} ${p1.y}Q${b.x} ${b.y} ${p2.x} ${p2.y}`}return d}
 function bez(a,b){const dx=Math.max(30,(b.x-a.x)/2);return `M${a.x} ${a.y}C${a.x+dx} ${a.y} ${b.x-dx} ${b.y} ${b.x} ${b.y}`}
