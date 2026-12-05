@@ -61,7 +61,7 @@
     let el = document.getElementById('lock-screen');
     if (!el) {
       el = document.createElement('div'); el.id = 'lock-screen';
-      el.innerHTML = '<form class="lk"><div class="lk-mark" aria-hidden="true"></div><h1>Albero di famiglia</h1>' +
+      el.innerHTML = '<form class="lk"><div class="lk-mark" aria-hidden="true"></div><h1>Albero genealogico</h1>' +
         '<p class="lk-sub">Questo archivio di famiglia è privato. Scrivi la password di famiglia per aprirlo.</p>' +
         '<input id="lk-pw" type="password" autocomplete="current-password" autocapitalize="none" placeholder="Password di famiglia" aria-label="Password di famiglia" required>' +
         '<button class="btn pri" id="lk-go" type="submit">Apri</button><p class="lk-err" id="lk-err" role="alert"></p>' +
