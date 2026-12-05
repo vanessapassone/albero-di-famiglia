@@ -16,7 +16,7 @@
 <script src="unlock.js"></script>
 
 <title>Albero di famiglia</title>
-<!-- build 20261205195726 -->
+<!-- build 20261205201251 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -81,7 +81,10 @@ main{flex:1;position:relative;overflow:hidden;background-color:var(--bg);backgro
 .link.hot{stroke:var(--acc);stroke-width:2}
 .knot{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
 .knot.hot{fill:var(--acc);stroke:var(--acc)}
-.focus .node:not(.near),.focus .edge:not(.near),.focus .link:not(.near),.focus .knot:not(.near){opacity:.18}
+.focus .node:not(.near){opacity:.22!important}.focus .edge:not(.line),.focus .link:not(.line),.focus .knot:not(.line){opacity:.18}
+.focus .edge.hot:not(.line){stroke:var(--line);stroke-width:1.4}.focus .link.hot:not(.line){stroke:var(--line);stroke-width:1.3}.focus .knot.hot:not(.line){fill:var(--bg);stroke:var(--line)}
+.focus .node:not(.line) .strip{display:none}.focus .node.direct:not(.line) .bx{stroke:var(--edge);stroke-width:1}.focus .node.line:not(.sel):not(.me) .bx{stroke:var(--acc);stroke-width:2}
+.focus .edge.line{stroke:var(--acc);stroke-width:2.6}.focus .link.line{stroke:var(--acc);stroke-width:2.4}.focus .knot.line{fill:var(--acc);stroke:var(--acc)}
 .state{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft);pointer-events:none}
 .state b{display:block;font:600 20px Inter,sans-serif;color:var(--ink);margin-bottom:4px}
 .legend{position:absolute;left:16px;bottom:14px;font-size:12.5px;color:var(--soft);background:var(--panel);border:1px solid var(--edge);padding:6px 10px;border-radius:8px;pointer-events:none}
@@ -287,7 +290,7 @@ function computeLayout(people,unions,dagre){
 const zoom=d3.zoom().scaleExtent([.06,2.5]).on('zoom',e=>{vp.attr('transform',e.transform);$('tree').classList.toggle('far',e.transform.k<.55)});
 svg.call(zoom).on('dblclick.zoom',null);
 let mode='family',center=ME;
-function legend(){const l=document.querySelector('.legend');if(l)l.innerHTML=mode==='family'?'<i></i>Family view · click anyone to center on them · <b>Whole tree</b> shows everyone':'<i></i>Vanessa’s direct line · zoom in to see photos'}
+function legend(){const l=document.querySelector('.legend');if(l&&selected&&people[selected]&&$('tree').classList.contains('focus')){l.textContent='';l.append(h('i'),full(people[selected])+'’s blood line: all ancestors and descendants');return}if(l)l.innerHTML=mode==='family'?'<i></i>Family view · click anyone to center on them · <b>Whole tree</b> shows everyone':'<i></i>Vanessa’s direct line · zoom in to see photos'}
 function famLayout(f){const S=new Set([f]);const add=x=>{if(x&&people[x])S.add(x)};
   const ue=Object.entries(unions);const asChild=id=>ue.filter(([k,u])=>(u.children||[]).includes(id));const asPartner=id=>ue.filter(([k,u])=>(u.partners||[]).includes(id));
   const parentsOf=id=>asChild(id).flatMap(([k,u])=>u.partners||[]).filter(x=>people[x]);
@@ -313,8 +316,8 @@ let famB=null;
 function drawFamily(anim){const F=famLayout(center);pos=F.nodes;famB=F.b;
   let root=vp.select('g.fam');if(root.empty()){vp.selectAll('*').remove();root=vp.append('g').attr('class','fam');const defs=el('defs',{},root.node());el('circle',{cx:30,cy:CH/2,r:20},el('clipPath',{id:'avc'},defs));root.append('g').attr('class','eg');root.append('g').attr('class','ng')}
   const eg=root.select('g.eg');eg.selectAll('*').remove();const egn=eg.node();
-  F.lines.forEach(p=>{const hot=direct.has(p.child)&&(unions[p.uid].partners||[]).some(x=>direct.has(x));const e=el('path',{d:orth(p.pts),class:'edge'+(hot?' hot':'')},egn);e.dataset.k=p.k});
-  F.couples.forEach(c=>{const u=unions[c.uid];const hot=(u.partners||[]).every(x=>direct.has(x));el('path',{d:c.d,class:'link'+(hot?' hot':'')},egn);el('circle',{cx:c.x,cy:c.y,r:3.5,class:'knot'+(hot?' hot':'')},egn)});
+  F.lines.forEach(p=>{const hot=direct.has(p.child)&&(unions[p.uid].partners||[]).some(x=>direct.has(x));const e=el('path',{d:orth(p.pts),class:'edge'+(hot?' hot':'')},egn);e.dataset.k=p.k;e.dataset.u=p.uid;e.dataset.c=p.child});
+  F.couples.forEach(c=>{const u=unions[c.uid];const hot=(u.partners||[]).every(x=>direct.has(x));el('path',{d:c.d,class:'link'+(hot?' hot':'')},egn).dataset.u=c.uid;el('circle',{cx:c.x,cy:c.y,r:3.5,class:'knot'+(hot?' hot':'')},egn).dataset.u=c.uid});
   eg.style('opacity',anim?0:1);if(anim)eg.transition().delay(380).duration(250).style('opacity',1);
   const data=Object.values(F.nodes);const sel=root.select('g.ng').selectAll('g.node').data(data,d=>d.id);
   sel.exit().interrupt().transition().duration(anim?220:0).style('opacity',0).remove();
@@ -323,7 +326,7 @@ function drawFamily(anim){const F=famLayout(center);pos=F.nodes;famB=F.b;
   const all=ent.merge(sel);all.each(function(d){const p=people[d.id];const cls=['node','r-'+d.role];if(p.unknown)cls.push('unk');if(direct.has(d.id))cls.push('direct');if(d.id===ME)cls.push('me');if(d.id===selected)cls.push('sel');
     this.setAttribute('class',cls.join(' '));this.setAttribute('aria-label',full(p));this.textContent='';cardInto(this,d.id);
     if(d.up)el('path',{class:'more',d:`M${CW/2-6} -5l6 -6l6 6`},this);if(d.down)el('path',{class:'more',d:`M${CW/2-6} ${CH+5}l6 6l6 -6`},this)});
-  all.interrupt().transition().duration(anim?520:0).ease(d3.easeCubicOut).attr('transform',d=>`translate(${d.x},${d.y})`).style('opacity',1)}
+  all.interrupt().transition().duration(anim?520:0).ease(d3.easeCubicOut).attr('transform',d=>`translate(${d.x},${d.y})`).style('opacity',1);if(selected&&people[selected])mark(selected)}
 function famCam(anim){if(!famB)return;const W=$('tree').clientWidth,H=$('tree').clientHeight,narrow=W<600,on=$('card').classList.contains('on');const aw=narrow||!on?W:W-412,ah=narrow&&on?H*.4:H;
   const bw=famB.x1-famB.x0+80,bh=famB.y1-famB.y0+80;const k=Math.max(.35,Math.min(1.1,aw/bw,ah/bh));const f=pos[center];
   const cx=Math.min(Math.max(f.cx,famB.x0+aw/(2*k)-40),famB.x1-aw/(2*k)+40),cy=(famB.y0+famB.y1)/2;const tx=bw*k<=aw?(famB.x0+famB.x1)/2:cx;
@@ -354,9 +357,9 @@ function draw(){
   const eg=el('g',{},root),ng=el('g',{},root);pos=L.pos;
   const hotU=uid=>{const u=unions[uid];return (u.partners||[]).some(x=>direct.has(x))};
   L.paths.forEach(p=>{const u=unions[p.uid];const hot=direct.has(p.child)&&hotU(p.uid);
-    const e=el('path',{d:orth(p.pts),class:'edge'+(hot?' hot':'')},hot?ng:eg);e.dataset.k=[...(u.partners||[]),p.child].join(' ')});
+    const e=el('path',{d:orth(p.pts),class:'edge'+(hot?' hot':'')},hot?ng:eg);e.dataset.k=[...(u.partners||[]),p.child].join(' ');e.dataset.u=p.uid;e.dataset.c=p.child});
   L.couples.forEach(c=>{const u=unions[c.uid];const hot=(u.partners||[]).length===2&&u.partners.every(x=>direct.has(x));const ids=(u.partners||[]).join(' ');
-    const l=el('path',{d:c.d,class:'link'+(hot?' hot':'')},eg);l.dataset.k=ids;const k=el('circle',{cx:c.x,cy:c.y,r:3.5,class:'knot'+(hot?' hot':'')},ng);k.dataset.k=ids});
+    const l=el('path',{d:c.d,class:'link'+(hot?' hot':'')},eg);l.dataset.k=ids;l.dataset.u=c.uid;const k=el('circle',{cx:c.x,cy:c.y,r:3.5,class:'knot'+(hot?' hot':'')},ng);k.dataset.k=ids;k.dataset.u=c.uid});
   for(const id in pos){const n=pos[id],p=people[id];const cls=['node'];if(p.unknown)cls.push('unk');if(direct.has(id))cls.push('direct');if(id===ME)cls.push('me');
     const gr=el('g',{class:cls.join(' '),transform:`translate(${n.x},${n.y})`,tabindex:0,role:'button','aria-label':full(p)},ng);gr.dataset.id=id;
     cardInto(gr,id);
@@ -374,10 +377,17 @@ function fit(anim=true){const W=$('tree').clientWidth,H=$('tree').clientHeight,g
 function focus(id){const p=pos[id];if(!p)return;const W=$('tree').clientWidth,H=$('tree').clientHeight,narrow=W<600,on=$('card').classList.contains('on');
   const cx=narrow||!on?W/2:(W-412)/2,cy=narrow&&on?H*.2:H/2;const k=Math.max(d3.zoomTransform($('tree')).k,.85);
   svg.transition().duration(550).call(zoom.transform,d3.zoomIdentity.translate(cx-p.cx*k,cy-p.cy*k).scale(k))}
-function mark(id){if(mode==='family'){root_sel();return}const near=new Set([id,...R[id].parents,...R[id].partners,...R[id].children]);const t=$('tree');t.classList.add('focus');
-  t.querySelectorAll('.node').forEach(n=>{n.classList.toggle('sel',n.dataset.id===id);n.classList.toggle('near',near.has(n.dataset.id))});
-  t.querySelectorAll('.edge,.link,.knot').forEach(e=>{const ks=(e.dataset.k||'').split(' ');e.classList.toggle('near',ks.includes(id))})}
-function unmark(){const t=$('tree');t.classList.remove('focus');t.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'))}
+// blood line: every ancestor and every descendant of id (any number of generations, all unions)
+function lineage(id){const anc=new Set(),des=new Set();const up=[...R[id].parents];while(up.length){const x=up.pop();if(anc.has(x)||!R[x])continue;anc.add(x);up.push(...R[x].parents)}
+  const dn=[...R[id].children];while(dn.length){const x=dn.pop();if(des.has(x)||!R[x])continue;des.add(x);dn.push(...R[x].children)}return {anc,des}}
+function mark(id){if(!R[id])return;const {anc,des}=lineage(id);const line=new Set([id,...anc,...des]),near=new Set([...line,...R[id].partners]);
+  const onLine=(uid,c)=>{const ps=(unions[uid]&&unions[uid].partners)||[];return ((c===id||anc.has(c))&&ps.some(p=>anc.has(p)))||(des.has(c)&&ps.some(p=>p===id||des.has(p)))};
+  const t=$('tree'),lineU=new Set();t.classList.add('focus');
+  t.querySelectorAll('.node').forEach(n=>{const k=n.dataset.id;n.classList.toggle('sel',k===id);n.classList.toggle('line',line.has(k));n.classList.toggle('near',near.has(k))});
+  const lift=e=>{const p=e.parentNode;p.insertBefore(e,p.querySelector(':scope>.node'))};// draw highlighted lines above shared grey bus segments
+  t.querySelectorAll('.edge').forEach(e=>{const on=onLine(e.dataset.u,e.dataset.c);e.classList.toggle('line',on);if(on){lineU.add(e.dataset.u);lift(e)}});
+  t.querySelectorAll('.link,.knot').forEach(e=>{const on=lineU.has(e.dataset.u);e.classList.toggle('line',on);if(on)lift(e)});legend()}
+function unmark(){const t=$('tree');t.classList.remove('focus');t.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));legend()}
 let backStack=[];
 function goBack(){let x;while((x=backStack.pop())&&!people[x]);if(x)select(x,true)}
 function select(id,isBack){if(!people[id])return;if(!isBack&&selected&&selected!==id&&$('card').classList.contains('on')){backStack.push(selected);if(backStack.length>50)backStack.shift()}selected=id;mark(id);renderCard(id);$('card').classList.add('on');
