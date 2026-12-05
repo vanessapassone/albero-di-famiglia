@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261205224512 -->
+<!-- build 20261205224832 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -687,14 +687,23 @@ async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=awai
     await dl.save({filename:'family-app-export-'+stamp+'.zip',data:makeZip(files)});toast(missing?('Salvato. '+missing+' foto non leggibili.'):'Salvato. Di’ a Claude di aggiornare l’app di famiglia.')}
   catch(e){if(!(e&&/declin/i.test(String(e.code||''))))toast('Non sono riuscito a salvare l’esportazione.')}
   finally{bt.disabled=false;bt.textContent='Esporta per l’app'}}
-/* publish: Claude's 8 PM job sends the tree to the relatives' app when publish/request is newer than publish/state */
+/* publish: pressing Pubblica writes publish/request and sends Claude a comment, which wakes Claude to publish
+   the tree to the relatives' app right away. Claude writes publish/state when done. The 8 PM job publishes
+   anything not yet published, in case she forgets. */
 let pubDocs={};
 function pubRender(){const b=$('pub');if(!b)return;const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0),q=r>d;
-  b.classList.toggle('pri',q);b.textContent=q?'In coda per le 20:00':'Pubblica';
-  b.title=(q?'Le tue modifiche arriveranno nell’app dei parenti stasera alle 20:00.':'Manda le modifiche recenti all’app dei parenti: partono alle 20:00.')+(d?' Ultima pubblicazione: '+when(d)+'.':'')}
-$('pub').onclick=async()=>{const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0);
-  if(r>d){toast('Già in coda: alle 20:00 l’app dei parenti si aggiorna.');return}
-  try{await db.doc('publish/request').set({at:Date.now()});toast('Fatto! Alle 20:00 le modifiche arrivano nell’app dei parenti.')}catch(e){toast('Non sono riuscito a metterlo in coda. Riprova.')}};
+  const later=q&&(pubDocs.request||{}).sent===false;b.classList.toggle('pri',q);b.textContent=later?'In coda per le 20:00':q?'Pubblicazione in corso…':'Pubblica';
+  b.title=(q?'Claude sta mandando le tue modifiche all’app dei parenti.':'Manda subito le modifiche recenti all’app dei parenti. (Se te ne dimentichi, partono comunque alle 20:00.)')+(d?' Ultima pubblicazione: '+when(d)+'.':'')}
+$('pub').onclick=async()=>{const b=$('pub');const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0);
+  if(r>d&&(pubDocs.request||{}).sent!==false&&Date.now()-r<10*60*1000){toast('Già in corso: tra qualche minuto i parenti vedono le modifiche.');return}
+  b.disabled=true;
+  try{const cm=await window.claude?.use('comments');let sent=false;
+    if(cm&&(await cm.canSendToClaude().catch(()=>'off'))==='available'){
+      try{await cm.sendToClaude({anchor:await cm.anchorFor(b),text:'Pubblica adesso: manda le ultime modifiche dell’albero (persone, date, foto) all’app dei parenti.'});sent=true}catch(e){}}
+    await db.doc('publish/request').set({at:Date.now(),sent});
+    toast(sent?'Pubblicazione avviata: tra qualche minuto i parenti vedono le modifiche.':'Claude ora non è raggiungibile: le modifiche partono alle 20:00.')}
+  catch(e){toast('Non sono riuscito a pubblicare. Riprova.')}
+  b.disabled=false};
 
 $('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.4);$('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.4);
 window.addEventListener('hashchange',()=>{const x=idOf(location.hash.slice(1));if(x&&x!==selected)select(x)});
