@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2457ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Famiglia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="unlock.js"></script>
+
+<title>Albero di famiglia</title>
+<!-- build 20261205195726 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE everyday, precise: a family archive that feels like a well-made product
+   IDEA a graph explorer: generations run left to right as columns, the tree grows downward as you scroll
+   PICTURE the whole graph on a dotted canvas, person cards with profile photos that appear as you zoom in
+   COLOUR white canvas with a fine dot grid, graphite ink, one cobalt accent for your direct line; night is near-black with the same cobalt lifted
+   TYPE Inter for names and text, JetBrains Mono for dates, places and counts
+   LAYOUT slim toolbar, canvas fills the window; person panel on the right, a bottom sheet on phones; photo viewer full screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d12);--dot:light-dark(#dfe2e8,#1d212b);--ink:light-dark(#121419,#eceef3);--soft:light-dark(#646a77,#959cab);--line:light-dark(#b8bdc8,#3a404d);--panel:light-dark(#ffffff,#141821);--card:light-dark(#ffffff,#161a23);--edge:light-dark(#e3e6ec,#262b37);--acc:light-dark(#2457ff,#6e8fff);--acc2:light-dark(#e9efff,#1a2242);--danger:light-dark(#d92d20,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,2vw);border-bottom:1px solid var(--edge);background:var(--panel);position:relative;z-index:4}
+h1{font:700 20px/1.1 Inter,sans-serif;margin:0;letter-spacing:-.02em;white-space:nowrap}
+.count{color:var(--soft);font-size:12.5px;white-space:nowrap}
+.grow{flex:1}
+.search{position:relative;width:min(280px,100%)}
+input,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--panel);border:1px solid var(--edge);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);max-height:340px;overflow:auto;display:none;z-index:9}
+.results.on{display:block}
+.results button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.results button:hover,.results button.act{background:var(--acc2)}
+.results small{color:var(--soft);display:block;font-size:12.5px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--line)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.del{color:var(--danger)}
+[hidden]{display:none!important}
+.btn:focus-visible,.results button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{flex:1;position:relative;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px}
+#tree{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#tree:active{cursor:grabbing}
+.node{cursor:pointer;transition:opacity .15s}
+.node .bx{fill:var(--card);stroke:var(--edge);stroke-width:1}
+.node:hover .bx{stroke:var(--line)}
+.node .bx{filter:drop-shadow(0 1px 2px rgba(0,0,0,.06))}
+.node.direct .bx{stroke:var(--acc);stroke-width:1.2}
+.node.me .bx{fill:var(--acc);stroke:var(--acc)}
+.node.me .gn,.node.me .sn,.node.me .mt{fill:#fff}
+.node.sel .bx{stroke:var(--acc);stroke-width:3}
+.gn{font:600 14px Inter,sans-serif;fill:var(--ink)}
+.sn{font:500 12.5px Inter,sans-serif;fill:var(--soft)}
+.mt{font:400 10.5px "JetBrains Mono",monospace;fill:var(--soft)}
+.node.unk .gn{fill:var(--soft)}
+.av{fill:var(--acc2)}
+.ini{font:600 13px Inter,sans-serif;fill:var(--acc);text-anchor:middle}
+.far .photo,.far .mt{display:none}
+.edge{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linejoin:round;transition:opacity .15s}
+.edge.hot{stroke:var(--acc);stroke-width:2.4}
+.node .strip{fill:var(--acc)}
+.pc rect{fill:var(--acc2)}.pc text{font:600 9.5px "JetBrains Mono",monospace;fill:var(--acc);text-anchor:middle}.node.me .pc rect{fill:rgba(255,255,255,.25)}.node.me .pc text{fill:#fff}
+.far .pc{display:none}
+.more{fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.node.r-focus .bx{stroke:var(--acc);stroke-width:2.5}
+.legend b{font-weight:600}
+.link{fill:none;stroke:var(--line);stroke-width:1.3}
+.link.hot{stroke:var(--acc);stroke-width:2}
+.knot{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.knot.hot{fill:var(--acc);stroke:var(--acc)}
+.focus .node:not(.near),.focus .edge:not(.near),.focus .link:not(.near),.focus .knot:not(.near){opacity:.18}
+.state{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft);pointer-events:none}
+.state b{display:block;font:600 20px Inter,sans-serif;color:var(--ink);margin-bottom:4px}
+.legend{position:absolute;left:16px;bottom:14px;font-size:12.5px;color:var(--soft);background:var(--panel);border:1px solid var(--edge);padding:6px 10px;border-radius:8px;pointer-events:none}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.2px solid var(--acc);margin-right:6px;vertical-align:3px}
+.card{position:absolute;top:12px;right:12px;bottom:12px;width:min(400px,calc(100% - 24px));background:var(--panel);border:1px solid var(--edge);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.18);padding:20px 20px 28px;overflow:auto;transform:translateX(calc(100% + 24px));transition:transform .22s ease;z-index:3}
+.card.on{transform:none}
+.card .x{position:absolute;top:12px;right:12px}
+.card .back{height:32px;font-size:13px;margin:0 44px 12px 0;max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.hd{display:flex;gap:14px;align-items:center;margin:0 44px 12px 0}
+.big{width:84px;height:84px;border-radius:50%;flex:none;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font:600 28px Inter,sans-serif;overflow:hidden}
+.big img{width:100%;height:100%;object-fit:cover}
+button.big{border:0;padding:0;cursor:pointer;position:relative}button.big::after{content:'Change';position:absolute;inset:auto 0 0 0;background:rgba(10,12,18,.7);color:#fff;font:600 11px Inter,sans-serif;padding:3px 0 6px;opacity:0;transition:opacity .12s}button.big:hover::after,button.big:focus-visible::after{opacity:1}@media (hover:none){button.big::after{opacity:1}}
+.avp .row{margin-bottom:12px}
+.efm{display:flex;flex-direction:column;gap:12px;margin-top:12px}.efm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft);font-weight:600}.efm textarea{resize:vertical}
+.efm select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;width:100%}
+.cbox{position:relative;display:inline-block;max-width:100%;overflow:hidden;user-select:none;touch-action:none;border-radius:8px}.cbox img{display:block;max-width:min(100%,900px);max-height:62vh}
+.cf{position:absolute;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.crp input[type=range]{width:200px}
+.card h2{font:700 26px/1.1 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 4px;text-wrap:balance}
+.meta{color:var(--soft);font-size:13px;margin:0}
+.card h3{font:600 12.5px Inter,sans-serif;color:var(--soft);margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.note{margin:0 0 8px;padding:10px 12px;background:var(--bg);border:1px solid var(--edge);border-radius:10px;font-size:14.5px}
+.note small{display:block;color:var(--soft);font-size:12px;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 12px 3px 3px;border:1px solid var(--edge);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--bg);cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.chip .mini{width:26px;height:26px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-size:10.5px;font-weight:600;overflow:hidden;flex:none}
+.chip .mini img{width:100%;height:100%;object-fit:cover}
+.chip button{border:0;background:none;color:var(--soft);font-size:16px;cursor:pointer;padding:0 0 0 4px;min-width:24px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid button{aspect-ratio:1;border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--edge);cursor:pointer}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--soft);font-size:13.5px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(6,8,12,.88);display:none;color:#eef0f4}
+.ov.on{display:flex}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) 340px;width:100%;height:100%}
+.stage{position:relative;display:grid;place-items:center;padding:56px 64px}
+.stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.pic{position:relative;display:inline-block;line-height:0;max-width:100%}
+.pic img{max-width:100%;max-height:calc(100svh - 120px);display:block}
+.pic.edit{cursor:crosshair}
+.tg{position:absolute;transform:translate(-50%,-6px);display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2;pointer-events:auto}
+.tg i{width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tg span{background:rgba(10,12,18,.82);color:#fff;font:500 12.5px Inter,sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;cursor:pointer}
+.tg span:hover{background:var(--acc)}
+.hide-tags .tg span{display:none}
+.tg.hl i{transform:scale(1.4);background:var(--acc)}
+.tg.ed{cursor:grab;touch-action:none;user-select:none}.tg.ed span{cursor:grab}.tg.drag{cursor:grabbing;z-index:4}.tg.drag i{transform:scale(1.3)}
+.tg .tx{position:absolute;top:10px;right:-9px;width:18px;height:18px;border-radius:50%;background:#e5484d;color:#fff;font:700 12px/18px Inter,sans-serif;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+.hide-tags .tg .tx{display:none}
+.pop{position:absolute;z-index:5;width:240px;transform:translate(-50%,10px);line-height:1.5}
+.pop .results{position:static;display:block;margin-top:4px}
+.stbar{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.1);border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.nav.l{left:12px}.nav.r{right:12px}
+.side{background:var(--panel);color:var(--ink);padding:20px;overflow:auto;border-left:1px solid var(--edge)}
+.side h4{margin:16px 0 8px;font:600 12.5px Inter,sans-serif;color:var(--soft)}
+.ov .x{position:absolute;top:12px;left:12px;z-index:2}
+.gal{width:100%;height:100%;overflow:auto;padding:64px max(16px,4vw) 32px}
+.gal h2{font:700 24px Inter,sans-serif;margin:0 0 16px;color:#fff}
+.gal .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;display:none}
+.toast.on{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--soft);font-size:12.5px;margin:6px 0 0}
+@media(max-width:700px){.lb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.side{max-height:45vh;border-left:0;border-top:1px solid var(--edge)}.stage{padding:52px 8px 8px}}
+@media(max-width:600px){.count{display:none}.search{order:5;width:100%}.card{top:auto;left:8px;right:8px;width:auto;max-height:64%;bottom:8px;transform:translateY(calc(100% + 16px))}.legend{display:none}.tools .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.card,.node,.edge{transition:none}}
+
+#lock-screen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px}
+#lock-screen .lk{width:min(360px,100%);background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:28px 24px;box-shadow:0 16px 48px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:12px}
+#lock-screen h1{font:700 24px/1.1 Inter,sans-serif;letter-spacing:-.02em}
+#lock-screen .lk-mark{width:48px;height:48px;border-radius:12px;background:var(--acc) url(icons/glyph.svg) center/70% no-repeat}
+#lock-screen .lk-sub{margin:0;color:var(--soft);font-size:14px}
+#lock-screen .btn{height:44px}
+#lock-screen .lk-err{margin:0;color:var(--danger);font-size:13.5px;min-height:1.2em}
+#lock-screen .lk-foot{margin:0;color:var(--soft);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Albero di famiglia</h1>
+  <span class="count mono" id="count"></span>
+  <span class="grow"></span>
+  <div class="search">
+    <input id="q" type="search" placeholder="Find someone…" autocomplete="off" aria-label="Find someone">
+    <div class="results" id="res" role="listbox"></div>
+  </div>
+  <div class="tools">
+    <button class="btn" id="zout" aria-label="Zoom out">&minus;</button>
+    <button class="btn" id="zin" aria-label="Zoom in">+</button>
+    <button class="btn" id="fit">Whole tree</button>
+    <button class="btn" id="me">My family</button>
+    <button class="btn" id="undo" hidden title="Undo your last change (Ctrl/Cmd+Z)">↶ Undo</button>
+    <button class="btn" id="gal">Photos <span class="mono" id="pc"></span></button>
+    <button class="btn" id="lock" title="Forget the password on this device">Lock</button>
+    <button class="btn" id="exp" hidden title="Save everything (people, photos, tags) as one file for the family app">Export for app</button>
+  </div>
+</header>
+<main>
+  <svg id="tree" role="img" aria-label="Family tree"><g id="vp"></g></svg>
+  <div class="state" id="state"><div><b>Opening the family tree…</b>Loading everyone’s names, notes and photos.</div></div>
+  <div class="legend"><i></i>Vanessa’s direct line · zoom in to see photos</div>
+  <aside class="card" id="card" aria-live="polite">
+    <button class="btn x" id="close" aria-label="Close">&times;</button>
+    <div id="cardBody"></div>
+  </aside>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><input type="file" id="avfile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/dagre.min.js"></script>
+<script>
+{
+const ME='vanessa_passone',NS='http://www.w3.org/2000/svg',CW=176,CH=64;
+const $=id=>document.getElementById(id);
+const svg=d3.select('#tree'),vp=d3.select('#vp'),stateEl=$('state');
+let people={},unions={},photos={},pos={},selected=null,laidOut=false,gotP=false,gotU=false;
+let db=null,assets=null,canEdit=false;
+const el=(tag,attrs,parent,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e};
+const h=(tag,cls,parent,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e};
+const full=p=>!p||p.unknown?'Unknown':[p.given&&p.given!=='?'?p.given:'?',p.surname].filter(Boolean).join(' ');
+const initials=p=>!p||p.unknown?'?':((p.given||'?')[0]+((p.surname||'')[0]||'')).toUpperCase();
+const blob=id=>'img/'+id;
+const okId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(s);
+const hashOf=id=>id.replace(/_/g,'-');
+const idOf=hs=>{const k=hs.replace(/-/g,'_');return people[k]?k:null};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function avatarInto(box,p){box.textContent='';if(p&&okId(p.avatar)){const i=h('img','',box);i.src=blob(p.avatar);i.alt='';i.onerror=()=>{box.textContent=initials(p)}}else box.textContent=initials(p)}
+const photosOf=id=>Object.entries(photos).filter(([k,f])=>Array.isArray(f.people)&&f.people.includes(id)).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')||(a[1].added||0)-(b[1].added||0));
+
+function rel(){const R={};for(const id in people)R[id]={parents:[],partners:[],children:[],sibs:new Set(),notes:[],unions:[]};
+  for(const uid in unions){const u=unions[uid];const ps=(u.partners||[]).filter(x=>people[x]),cs=(u.children||[]).filter(x=>people[x]);
+    ps.forEach(a=>{R[a].unions.push(uid);ps.forEach(b=>{if(a!==b&&!R[a].partners.includes(b))R[a].partners.push(b)});cs.forEach(c=>R[a].children.push(c));if(u.notes)R[a].notes.push(u.notes)});
+    cs.forEach(c=>{ps.forEach(p=>R[c].parents.push(p));cs.forEach(s=>{if(s!==c)R[c].sibs.add(s)});if(u.notes)R[c].notes.push(u.notes)})}
+  return R}
+let R={},direct=new Set();
+function computeDirect(){direct=new Set();const st=[ME];while(st.length){const x=st.pop();if(!R[x]||direct.has(x))continue;direct.add(x);R[x].parents.forEach(p=>st.push(p))}}
+
+/*LAYOUT*/
+function computeLayout(people,unions,dagre){
+  const CG=34,RS=150;
+  const adj={};for(const id in people)adj[id]=[];
+  const U=Object.keys(unions).sort((a,b)=>(unions[a].order??0)-(unions[b].order??0));
+  U.forEach(uid=>{const ps=(unions[uid].partners||[]).filter(x=>people[x]);if(ps.length===2&&ps[0]!==ps[1]){adj[ps[0]].push(ps[1]);adj[ps[1]].push(ps[0])}});
+  const blockOf={},blocks=[];
+  for(const id in people){if(blockOf[id]!=null)continue;const comp=[],st=[id];blockOf[id]=blocks.length;
+    while(st.length){const x=st.pop();comp.push(x);adj[x].forEach(y=>{if(blockOf[y]==null){blockOf[y]=blocks.length;st.push(y)}})}
+    const hub=comp.slice().sort((a,b)=>adj[b].length-adj[a].length)[0];const row=[hub],seen=new Set([hub]),q=[hub];let after=true;
+    while(q.length){const x=q.shift();adj[x].forEach(y=>{if(seen.has(y))return;seen.add(y);if(x===hub){if(after)row.push(y);else row.unshift(y);after=!after}else{const i=row.indexOf(x);row.splice(i<row.indexOf(hub)?i:i+1,0,y)}q.push(y)})}
+    blocks.push(row)}
+  const g=new dagre.graphlib.Graph({multigraph:true});
+  g.setGraph({rankdir:'TB',nodesep:30,ranksep:RS,marginx:60,marginy:60,ranker:'network-simplex'});g.setDefaultEdgeLabel(()=>({}));
+  blocks.forEach((row,i)=>g.setNode('B'+i,{width:row.length*CW+(row.length-1)*CG,height:CH}));
+  const edges=[];
+  U.forEach(uid=>{const ps=(unions[uid].partners||[]).filter(x=>people[x]);if(!ps.length)return;const pb=blockOf[ps[0]];
+    (unions[uid].children||[]).filter(c=>people[c]).forEach(c=>{const cb=blockOf[c];if(cb===pb)return;const name=uid+'>'+c;g.setEdge('B'+pb,'B'+cb,{weight:c===ME||ps.includes(ME)?4:2,minlen:1},name);edges.push({uid,child:c,v:'B'+pb,w:'B'+cb,name})})});
+  dagre.layout(g);
+  // refine x: keep dagre's left-to-right order per generation, pull families together
+  const B=blocks.map((row,i)=>{const n=g.node('B'+i);return {i,x:n.x,y:n.y,w:n.width}});
+  const off=(id)=>{const b=blockOf[id],row=blocks[b];return row.indexOf(id)*(CW+CG)+CW/2-B[b].w/2};
+  const links=[];
+  U.forEach(uid=>{const ps=(unions[uid].partners||[]).filter(x=>people[x]);if(!ps.length)return;const pb=blockOf[ps[0]];
+    let ao;if(ps.length===2&&blockOf[ps[1]]===pb){const o=ps.map(off).sort((a,b)=>a-b);ao=Math.abs(o[1]-o[0])<=CW+CG+1?(o[0]+o[1])/2:o[0]}else ao=off(ps[0]);
+    (unions[uid].children||[]).filter(c=>people[c]&&blockOf[c]!==pb).forEach(c=>links.push({pb,ao,cb:blockOf[c],co:off(c)}))});
+  const ranks={};B.forEach(b=>{const k=Math.round(b.y);(ranks[k]=ranks[k]||[]).push(b)});const RK=Object.values(ranks);RK.forEach(r=>r.sort((a,b)=>a.x-b.x));
+  const GAPX=30;
+  const place=(r,des,wt)=>{// isotonic regression with spacing (pool adjacent violators)
+    let acc=0;const sh=r.map((b,i)=>{if(i)acc+=r[i-1].w/2+b.w/2+GAPX;return acc});
+    const st=[];r.forEach((b,i)=>{let blk={v:des[i]-sh[i],w:wt[i],n:1};while(st.length&&st[st.length-1].v>blk.v){const t=st.pop();blk={v:(t.v*t.w+blk.v*blk.w)/(t.w+blk.w),w:t.w+blk.w,n:t.n+blk.n}}st.push(blk)});
+    let i=0;st.forEach(blk=>{for(let k=0;k<blk.n;k++,i++)r[i].x=blk.v+sh[i]})};
+  for(let it=0;it<40;it++){const down=it%2===0;const order=down?RK.slice().sort((a,b)=>a[0].y-b[0].y):RK.slice().sort((a,b)=>b[0].y-a[0].y);
+    order.forEach(r=>{const des=[],wt=[];r.forEach(b=>{let s=0,n=0;links.forEach(l=>{if(l.pb===b.i){s+=B[l.cb].x+l.co-l.ao;n+=down?.5:1.5}if(l.cb===b.i){s+=(B[l.pb].x+l.ao-l.co);n+=down?1.5:.5}});
+        // weighted mean: recompute with weights
+        let sw=0,sx=0;links.forEach(l=>{if(l.pb===b.i){const w=down?.5:1.5;sw+=w;sx+=w*(B[l.cb].x+l.co-l.ao)}if(l.cb===b.i){const w=down?1.5:.5;sw+=w;sx+=w*(B[l.pb].x+l.ao-l.co)}});
+        des.push(sw?sx/sw:b.x);wt.push(sw||.05)});place(r,des,wt)})}
+  const minX=Math.min(...B.map(b=>b.x-b.w/2)),maxX=Math.max(...B.map(b=>b.x+b.w/2));B.forEach(b=>b.x+=60-minX);const totalW=maxX-minX+120;
+  const pos={};
+  blocks.forEach((row,i)=>{const n=B[i];const left=n.x-n.w/2,top=n.y-CH/2;row.forEach((id,j)=>{const x=left+j*(CW+CG);pos[id]={x,y:top,cx:x+CW/2,cy:top+CH/2,b:i,j}})});
+  const anchors={},couples=[];
+  U.forEach(uid=>{const ps=(unions[uid].partners||[]).filter(x=>people[x]);if(!ps.length)return;
+    if(ps.length===2){const [a,b]=[pos[ps[0]],pos[ps[1]]].sort((p,q)=>p.x-q.x);
+      if(a.b===b.b&&Math.abs(a.j-b.j)===1){const ax=a.x+CW+CG/2;anchors[uid]={x:ax,y:a.cy};couples.push({uid,d:`M${a.x+CW} ${a.cy}H${b.x}`,x:ax,y:a.cy});return}
+      const ax=(a.cx+b.cx)/2,yb=Math.max(a.y,b.y)+CH+10;anchors[uid]={x:a.cx,y:a.y+CH};couples.push({uid,d:`M${a.cx} ${a.y+CH}V${yb}H${b.cx}V${b.y+CH}`,x:ax,y:yb});return}
+    const p=pos[ps[0]];anchors[uid]={x:p.cx,y:p.y+CH}});
+  // group child lines per union
+  const groups={};edges.forEach(e=>{(groups[e.uid]=groups[e.uid]||[]).push(e)});
+  const lanes={};const paths=[];
+  for(const uid in groups){const a=anchors[uid];if(!a)continue;const ps=(unions[uid].partners||[]).filter(x=>people[x]);const yb=Math.max(...ps.map(x=>pos[x].y))+CH;
+    const items=groups[uid].map(e=>{const c=pos[e.child];const mids=[];return {e,c,mids,x0:mids.length?mids[0].x:c.cx}});
+    const xs=[a.x,...items.map(i=>i.x0)];const lo=Math.min(...xs),hi=Math.max(...xs);
+    const key=Math.round(yb);const L=lanes[key]=lanes[key]||[];let l=0;while((L[l]||[]).some(([s,t])=>!(hi+8<s||lo-8>t)))l++;(L[l]=L[l]||[]).push([lo,hi]);
+    const by=yb+26+Math.min(l,7)*13;
+    items.forEach(({e,c,mids,x0})=>{const pts=[{x:a.x,y:a.y},{x:a.x,y:by},{x:x0,y:by}];let cx=x0;
+      mids.forEach((m,i)=>{const nx=i+1<mids.length?mids[i+1].x:c.cx;const ny=(i+1<mids.length?mids[i+1].y:c.y)-RS/2+6;pts.push({x:cx,y:ny});if(Math.abs(nx-cx)>0.5)pts.push({x:nx,y:ny});cx=nx});
+      if(!mids.length&&Math.abs(cx-c.cx)>0.5)pts.push({x:c.cx,y:by});pts.push({x:c.cx,y:c.y});
+      paths.push({uid,child:e.child,pts})})}
+  return {pos,anchors,couples,paths,width:totalW,height:g.graph().height}}
+/*END*/
+
+const zoom=d3.zoom().scaleExtent([.06,2.5]).on('zoom',e=>{vp.attr('transform',e.transform);$('tree').classList.toggle('far',e.transform.k<.55)});
+svg.call(zoom).on('dblclick.zoom',null);
+let mode='family',center=ME;
+function legend(){const l=document.querySelector('.legend');if(l)l.innerHTML=mode==='family'?'<i></i>Family view · click anyone to center on them · <b>Whole tree</b> shows everyone':'<i></i>Vanessa’s direct line · zoom in to see photos'}
+function famLayout(f){const S=new Set([f]);const add=x=>{if(x&&people[x])S.add(x)};
+  const ue=Object.entries(unions);const asChild=id=>ue.filter(([k,u])=>(u.children||[]).includes(id));const asPartner=id=>ue.filter(([k,u])=>(u.partners||[]).includes(id));
+  const parentsOf=id=>asChild(id).flatMap(([k,u])=>u.partners||[]).filter(x=>people[x]);
+  const sibsOf=id=>[...new Set(asChild(id).flatMap(([k,u])=>u.children||[]))].filter(x=>x!==id&&people[x]);
+  const kidsOf=id=>[...new Set(asPartner(id).flatMap(([k,u])=>u.children||[]))].filter(x=>people[x]);
+  const partnersOf=id=>[...new Set(asPartner(id).flatMap(([k,u])=>u.partners||[]))].filter(x=>x!==id&&people[x]);
+  // ancestors up to great-grandparents
+  let gen=[f];for(let d=0;d<3;d++){gen=gen.flatMap(parentsOf);gen.forEach(add)}
+  // siblings, partners, children + their partners, grandchildren
+  sibsOf(f).forEach(add);partnersOf(f).forEach(add);
+  kidsOf(f).forEach(k=>{add(k);partnersOf(k).forEach(add);kidsOf(k).forEach(add)});
+  // aunts/uncles (parents' siblings) with partners, and cousins
+  parentsOf(f).forEach(pp=>sibsOf(pp).forEach(a=>{add(a);const ks=kidsOf(a);if(ks.length)partnersOf(a).forEach(add);ks.forEach(add)}));
+  const P={},U={};S.forEach(id=>P[id]=people[id]);
+  ue.forEach(([k,u])=>{const ps=(u.partners||[]).filter(x=>S.has(x)),cs=(u.children||[]).filter(x=>S.has(x));if(!ps.length||(ps.length<2&&!cs.length))return;U[k]={partners:ps,children:cs,order:u.order}});
+  const L=computeLayout(P,U,dagre);const nodes={};
+  for(const id in L.pos){const n=L.pos[id];nodes[id]={id,x:n.x,y:n.y,cx:n.cx,cy:n.cy,role:id===f?'focus':'rel'}}
+  for(const id in nodes){const r=R[id]||{parents:[],children:[]};nodes[id].up=r.parents.some(q=>!nodes[q]);nodes[id].down=r.children.some(q=>!nodes[q])}
+  const lines=L.paths.map(p=>({uid:p.uid,child:p.child,k:[...(unions[p.uid].partners||[]),p.child].join(' '),pts:p.pts}));
+  const xs=Object.values(nodes);const b={x0:Math.min(...xs.map(n=>n.x)),x1:Math.max(...xs.map(n=>n.x+CW)),y0:Math.min(...xs.map(n=>n.y)),y1:Math.max(...xs.map(n=>n.y+CH))};
+  return {nodes,lines,couples:L.couples,b}}
+let famB=null;
+function drawFamily(anim){const F=famLayout(center);pos=F.nodes;famB=F.b;
+  let root=vp.select('g.fam');if(root.empty()){vp.selectAll('*').remove();root=vp.append('g').attr('class','fam');const defs=el('defs',{},root.node());el('circle',{cx:30,cy:CH/2,r:20},el('clipPath',{id:'avc'},defs));root.append('g').attr('class','eg');root.append('g').attr('class','ng')}
+  const eg=root.select('g.eg');eg.selectAll('*').remove();const egn=eg.node();
+  F.lines.forEach(p=>{const hot=direct.has(p.child)&&(unions[p.uid].partners||[]).some(x=>direct.has(x));const e=el('path',{d:orth(p.pts),class:'edge'+(hot?' hot':'')},egn);e.dataset.k=p.k});
+  F.couples.forEach(c=>{const u=unions[c.uid];const hot=(u.partners||[]).every(x=>direct.has(x));el('path',{d:c.d,class:'link'+(hot?' hot':'')},egn);el('circle',{cx:c.x,cy:c.y,r:3.5,class:'knot'+(hot?' hot':'')},egn)});
+  eg.style('opacity',anim?0:1);if(anim)eg.transition().delay(380).duration(250).style('opacity',1);
+  const data=Object.values(F.nodes);const sel=root.select('g.ng').selectAll('g.node').data(data,d=>d.id);
+  sel.exit().interrupt().transition().duration(anim?220:0).style('opacity',0).remove();
+  const ent=sel.enter().append('g').attr('transform',d=>`translate(${d.x},${d.y})`).style('opacity',0).each(function(d){const gr=this;gr.dataset.id=d.id;gr.setAttribute('tabindex',0);gr.setAttribute('role','button');
+    gr.addEventListener('click',ev=>{ev.stopPropagation();select(gr.dataset.id)});gr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(gr.dataset.id)}})});
+  const all=ent.merge(sel);all.each(function(d){const p=people[d.id];const cls=['node','r-'+d.role];if(p.unknown)cls.push('unk');if(direct.has(d.id))cls.push('direct');if(d.id===ME)cls.push('me');if(d.id===selected)cls.push('sel');
+    this.setAttribute('class',cls.join(' '));this.setAttribute('aria-label',full(p));this.textContent='';cardInto(this,d.id);
+    if(d.up)el('path',{class:'more',d:`M${CW/2-6} -5l6 -6l6 6`},this);if(d.down)el('path',{class:'more',d:`M${CW/2-6} ${CH+5}l6 6l6 -6`},this)});
+  all.interrupt().transition().duration(anim?520:0).ease(d3.easeCubicOut).attr('transform',d=>`translate(${d.x},${d.y})`).style('opacity',1)}
+function famCam(anim){if(!famB)return;const W=$('tree').clientWidth,H=$('tree').clientHeight,narrow=W<600,on=$('card').classList.contains('on');const aw=narrow||!on?W:W-412,ah=narrow&&on?H*.4:H;
+  const bw=famB.x1-famB.x0+80,bh=famB.y1-famB.y0+80;const k=Math.max(.35,Math.min(1.1,aw/bw,ah/bh));const f=pos[center];
+  const cx=Math.min(Math.max(f.cx,famB.x0+aw/(2*k)-40),famB.x1-aw/(2*k)+40),cy=(famB.y0+famB.y1)/2;const tx=bw*k<=aw?(famB.x0+famB.x1)/2:cx;
+  (anim?svg.transition().duration(550):svg).call(zoom.transform,d3.zoomIdentity.translate(aw/2-tx*k,ah/2-cy*k).scale(k))}
+function cardInto(gr,id){const p=people[id];
+    el('rect',{class:'bx',width:CW,height:CH,rx:10},gr);
+    if(direct.has(id)&&id!==ME)el('rect',{class:'strip',x:0,y:10,width:3,height:CH-20,rx:1.5},gr);
+    el('circle',{class:'av',cx:30,cy:CH/2,r:20},gr);
+    el('text',{class:'ini',x:30,y:CH/2+4.5},gr,initials(p));
+    if(okId(p.avatar)){const im=el('image',{class:'photo',href:blob(p.avatar),x:10,y:CH/2-20,width:40,height:40,preserveAspectRatio:'xMidYMid slice','clip-path':'url(#avc)'},gr);im.addEventListener('error',()=>im.remove())}
+    const fits=(t,max)=>t.length>max?t.slice(0,max-1)+'…':t;const dates=(p.born||p.died)?(p.born||'?')+(p.died?' – '+p.died:''):'';
+    const n2=photosOf(id).length;const room=n2?12:15;
+    el('text',{class:'gn',x:60,y:dates?(p.surname?22:30):(p.surname?28:37)},gr,fits(p.unknown?'Unknown':(p.given||'?'),room));
+    if(p.surname)el('text',{class:'sn',x:60,y:dates?38:45},gr,fits(p.surname,17));
+    if(dates)el('text',{class:'mt',x:60,y:p.surname?53:46},gr,fits(dates,17));
+    if(n2){const bg=el('g',{class:'pc',transform:`translate(${CW-30},8)`},gr);el('rect',{width:22,height:15,rx:7.5},bg);el('text',{x:11,y:11},bg,n2>99?'99':String(n2))}
+}
+function orth(pts,r=7){let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
+  if(!c){d+=`L${b.x} ${b.y}`;break}const l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y);const rr=Math.min(r,l1/2,l2/2);if(rr<1){d+=`L${b.x} ${b.y}`;continue}
+  const p1={x:b.x-(b.x-a.x)/l1*rr,y:b.y-(b.y-a.y)/l1*rr},p2={x:b.x+(c.x-b.x)/l2*rr,y:b.y+(c.y-b.y)/l2*rr};d+=`L${p1.x} ${p1.y}Q${b.x} ${b.y} ${p2.x} ${p2.y}`}return d}
+function bez(a,b){const dx=Math.max(30,(b.x-a.x)/2);return `M${a.x} ${a.y}C${a.x+dx} ${a.y} ${b.x-dx} ${b.y} ${b.x} ${b.y}`}
+const thru=d3.line().x(d=>d.x).y(d=>d.y).curve(d3.curveMonotoneX);
+
+function draw(){
+  R=rel();computeDirect();if(!people[center])center=ME;if(mode==='family'&&people[center]){drawFamily(laidOut);legend();if(selected&&people[selected]){mark(selected);if(editing!==selected)renderCard(selected)}if(!laidOut){laidOut=true;const hs=idOf(location.hash.slice(1));if(hs&&people[hs])select(hs);else famCam(false)}return}legend();
+  const L=computeLayout(people,unions,dagre);vp.selectAll('*').remove();const root=vp.node();
+  const defs=el('defs',{},root);el('circle',{cx:30,cy:CH/2,r:20},el('clipPath',{id:'avc'},defs));
+  const eg=el('g',{},root),ng=el('g',{},root);pos=L.pos;
+  const hotU=uid=>{const u=unions[uid];return (u.partners||[]).some(x=>direct.has(x))};
+  L.paths.forEach(p=>{const u=unions[p.uid];const hot=direct.has(p.child)&&hotU(p.uid);
+    const e=el('path',{d:orth(p.pts),class:'edge'+(hot?' hot':'')},hot?ng:eg);e.dataset.k=[...(u.partners||[]),p.child].join(' ')});
+  L.couples.forEach(c=>{const u=unions[c.uid];const hot=(u.partners||[]).length===2&&u.partners.every(x=>direct.has(x));const ids=(u.partners||[]).join(' ');
+    const l=el('path',{d:c.d,class:'link'+(hot?' hot':'')},eg);l.dataset.k=ids;const k=el('circle',{cx:c.x,cy:c.y,r:3.5,class:'knot'+(hot?' hot':'')},ng);k.dataset.k=ids});
+  for(const id in pos){const n=pos[id],p=people[id];const cls=['node'];if(p.unknown)cls.push('unk');if(direct.has(id))cls.push('direct');if(id===ME)cls.push('me');
+    const gr=el('g',{class:cls.join(' '),transform:`translate(${n.x},${n.y})`,tabindex:0,role:'button','aria-label':full(p)},ng);gr.dataset.id=id;
+    cardInto(gr,id);
+    gr.addEventListener('click',ev=>{ev.stopPropagation();select(id)});
+    gr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(id)}})}
+  vp.attr('data-w',L.width).attr('data-h',L.height);
+  $('count').textContent=Object.values(people).filter(p=>!p.unknown).length+' people · '+Object.keys(unions).length+' couples';
+  if(selected&&people[selected]){mark(selected);if(editing!==selected)renderCard(selected)}
+  if(!laidOut){laidOut=true;const hs=idOf(location.hash.slice(1));if(hs)select(hs);else home()}}
+function home(){const W=$('tree').clientWidth,H=$('tree').clientHeight,gh=+vp.attr('data-h'),gw=+vp.attr('data-w'),m=pos[ME];if(!m||gw/gh<W/H*1.5){fit(false);return}
+  const k=Math.min(1,H/gh*.96);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-m.cx*k,(H-gh*k)/2).scale(k))}
+
+function fit(anim=true){const W=$('tree').clientWidth,H=$('tree').clientHeight,gw=+vp.attr('data-w'),gh=+vp.attr('data-h');if(!gw)return;
+  const k=Math.min(W/gw,H/gh)*.96;(anim?svg.transition().duration(500):svg).call(zoom.transform,d3.zoomIdentity.translate((W-gw*k)/2,(H-gh*k)/2).scale(k))}
+function focus(id){const p=pos[id];if(!p)return;const W=$('tree').clientWidth,H=$('tree').clientHeight,narrow=W<600,on=$('card').classList.contains('on');
+  const cx=narrow||!on?W/2:(W-412)/2,cy=narrow&&on?H*.2:H/2;const k=Math.max(d3.zoomTransform($('tree')).k,.85);
+  svg.transition().duration(550).call(zoom.transform,d3.zoomIdentity.translate(cx-p.cx*k,cy-p.cy*k).scale(k))}
+function mark(id){if(mode==='family'){root_sel();return}const near=new Set([id,...R[id].parents,...R[id].partners,...R[id].children]);const t=$('tree');t.classList.add('focus');
+  t.querySelectorAll('.node').forEach(n=>{n.classList.toggle('sel',n.dataset.id===id);n.classList.toggle('near',near.has(n.dataset.id))});
+  t.querySelectorAll('.edge,.link,.knot').forEach(e=>{const ks=(e.dataset.k||'').split(' ');e.classList.toggle('near',ks.includes(id))})}
+function unmark(){const t=$('tree');t.classList.remove('focus');t.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'))}
+let backStack=[];
+function goBack(){let x;while((x=backStack.pop())&&!people[x]);if(x)select(x,true)}
+function select(id,isBack){if(!people[id])return;if(!isBack&&selected&&selected!==id&&$('card').classList.contains('on')){backStack.push(selected);if(backStack.length>50)backStack.shift()}selected=id;mark(id);renderCard(id);$('card').classList.add('on');
+  if(location.hash.slice(1)!==hashOf(id))history.replaceState(null,'','#'+hashOf(id));if(mode==='family'){if(center!==id){center=id;drawFamily(true)}else root_sel();famCam(true)}else focus(id)}
+function root_sel(){$('tree').querySelectorAll('.node').forEach(n=>n.classList.toggle('sel',n.dataset.id===selected))}
+function closeCard(){$('card').classList.remove('on');selected=null;editing=null;backStack=[];unmark();history.replaceState(null,'',location.pathname+location.search)}
+
+function chip(parent,id,onRemove){const p=people[id];const a=h('a','chip',parent);a.href='#'+hashOf(id);const m=h('span','mini',a);avatarInto(m,p);a.appendChild(document.createTextNode(full(p)));
+  a.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();closeOv();select(id)});
+  if(onRemove){const b=h('button','',a,'×');b.setAttribute('aria-label','Remove '+full(p));b.onclick=e=>{e.preventDefault();e.stopPropagation();onRemove()}}return a}
+
+let editing=null;
+function editPerson(id){const p=people[id];editing=id;const b=$('cardBody');b.textContent='';h('h2','',b,'Edit '+full(p));
+  const fm=h('form','efm',b);const fld=(lab,key,ph,area)=>{const l=h('label','',fm);h('span','',l,lab);const i=h(area?'textarea':'input','',l);if(area)i.rows=6;i.value=(p[key]&&p[key]!=='?')?p[key]:'';if(ph)i.placeholder=ph;i.name=key;return i};
+  const first=fld('First name','given','e.g. Lucia');fld('Surname','surname','');fld('Nickname','nickname','Optional');fld('Born','born','Year or date, e.g. 1921');fld('Died','died','Year or date. Leave empty if living');fld('Place','place','e.g. Montona');fld('Notes','notes','Stories, memories, facts…',true);
+  const row=h('div','row',fm);const sv=h('button','btn pri',row,'Save');sv.type='submit';const cn=h('button','btn',row,'Cancel');cn.type='button';
+  cn.onclick=()=>{editing=null;renderCard(id)};
+  fm.onsubmit=async e=>{e.preventDefault();const d={};['given','surname','nickname','born','died','place','notes'].forEach(k=>{const v=fm.elements[k].value.trim();d[k]=v||null});
+    if(d.given)d.unknown=false;sv.disabled=true;sv.textContent='Saving…';
+    try{await ddoc('people/'+id).update(d);editing=null;toast('Saved');renderCard(id)}catch(err){sv.disabled=false;sv.textContent='Save';toast('Couldn’t save. Try again.')}};
+  setTimeout(()=>first.focus(),0)}
+function renderCard(id){if(editing&&editing!==id)editing=null;const p=people[id],r=R[id];const b=$('cardBody');b.textContent='';
+  const prev=backStack.filter(x=>people[x]).pop();if(prev){const bk=h('button','btn back',b,'‹ Back to '+full(people[prev]));bk.onclick=goBack}
+  const hd=h('div','hd',b);const av=h(canEdit?'button':'div','big',hd);avatarInto(av,p);if(canEdit){av.classList.add('edit');av.title='Change profile picture';av.setAttribute('aria-label','Change profile picture');av.onclick=()=>openAvatarPicker(id)}const t=h('div','',hd);h('h2','',t,full(p));
+  const meta=[];if(p.nickname)meta.push('“'+p.nickname+'”');if(p.born)meta.push('b. '+p.born);if(p.died)meta.push('d. '+p.died);if(p.place)meta.push(p.place);if(id===ME)meta.push('you');
+  if(meta.length)h('p','meta mono',t,meta.join(' · '));
+  if(mode==='all'){const fv=h('button','btn',t,'Show family');fv.style.cssText='height:30px;margin:6px 6px 0 0;font-size:13px';fv.onclick=()=>{mode='family';vp.selectAll('*').remove();center=id;laidOut=true;draw();famCam(false)}}
+  if(canEdit){const eb=h('button','btn',t,'Edit details');eb.style.cssText='height:30px;margin-top:6px;font-size:13px';eb.onclick=()=>editPerson(id)}
+  const ph=photosOf(id);const h3=h('h3','',b,'Photos '+(ph.length?'('+ph.length+')':''));
+  if(canEdit){const add=h('button','btn',h3,'+ Add');add.style.height='32px';add.onclick=()=>pickFiles([id])}
+  if(ph.length){const g=h('div','grid',b);ph.forEach(([pid,f],i)=>{const bt=h('button','',g);bt.setAttribute('aria-label','Open photo '+(i+1));const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';bt.onclick=()=>openPhoto(ph.map(x=>x[0]),i)})}
+  else h('div','empty',b,canEdit?'No photos yet. Add some and tag who’s in them.':'No photos yet.');
+  if(p.notes||r.notes.length){h('h3','',b,'Notes');if(p.notes)h('p','note',b,p.notes);[...new Set(r.notes)].forEach(x=>{const n=h('p','note',b);h('small','',n,'Family note');n.appendChild(document.createTextNode(x))})}
+  const group=(title,ids,rm)=>{ids=[...new Set(ids)];if(!ids.length)return;h('h3','',b,title);const w=h('div','chips',b);ids.forEach(x=>chip(w,x,canEdit&&rm?()=>rm(x):null))};
+  group('Parents',r.parents,x=>unlinkParent(id,x));group(r.partners.length>1?'Partners':'Partner',r.partners,x=>unlinkPartner(id,x));group('Children',r.children,x=>unlinkParent(x,id));group('Brothers and sisters',[...r.sibs]);
+  if(!r.parents.length&&!r.partners.length&&!r.children.length)h('p','meta',b,'No relatives recorded yet.');
+  if(canEdit){h('h3','',b,'Add a relative');const row=h('div','row',b);
+    [['child','+ Child'],['partner','+ Partner'],['parent','+ Parent']].forEach(([k,l])=>{const bt=h('button','btn',row,l);bt.onclick=()=>addRelative(id,k)});
+    const rmv=h('button','btn del',b,'Delete '+(p.given||'this person')+' from the tree');rmv.style.marginTop='18px';
+    rmv.onclick=()=>{if(rmv.dataset.sure!=='1'){rmv.dataset.sure='1';rmv.textContent='Click again to delete for good';return}deletePerson(id)}}}
+
+/* add / link / remove people */
+const unionsWith=(id,role)=>Object.entries(unions).filter(([k,u])=>(u[role]||[]).includes(id));
+function newId(g,sn){const base=norm((g||'person')+'_'+(sn||'')).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'person';let id=base,i=2;while(people[id])id=base+'_'+(i++);return id}
+const newUid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function addRelative(id,kind){editing=id;const p=people[id],b=$('cardBody');b.textContent='';const who=p.given||full(p);
+  h('h2','',b,{child:'Add a child of ',partner:'Add a partner of ',parent:'Add a parent of '}[kind]+full(p));
+  const fm=h('form','efm',b);let pickU=null;
+  if(kind==='child'){const us=unionsWith(id,'partners');if(us.length){const l=h('label','',fm);h('span','',l,'Other parent');const sel=h('select','',l);
+      us.forEach(([k,u])=>{const o=h('option','',sel,(u.partners||[]).filter(x=>x!==id&&people[x]).map(x=>full(people[x])).join(' & ')||'Not known');o.value=k});
+      const o=h('option','',sel,'Someone else / not known (new family branch)');o.value='';pickU=sel}}
+  if(kind==='parent'){const pu=unionsWith(id,'children');if(pu.length&&(pu[0][1].partners||[]).filter(x=>people[x]).length>=2){h('p','meta',fm,who+' already has two parents in the tree. Remove one first.');
+    const cn=h('button','btn',fm,'Back');cn.type='button';cn.onclick=()=>{editing=null;renderCard(id)};return}}
+  const mode=h('div','row',fm);const bNew=h('button','btn pri',mode,'New person');bNew.type='button';const bOld=h('button','btn',mode,'Someone already in the tree');bOld.type='button';
+  const pNew=h('div','efm',fm);pNew.style.marginTop='0';const lg=h('label','',pNew);h('span','',lg,'First name');const g=h('input','',lg);g.name='given';
+  const ls=h('label','',pNew);h('span','',ls,'Surname');const sn=h('input','',ls);sn.name='surname';if(kind==='child'&&p.surname)sn.value=p.surname;
+  const lb=h('label','',pNew);h('span','',lb,'Born (optional)');const bo=h('input','',lb);bo.placeholder='Year or date';
+  const pOld=h('div','search',fm);pOld.style.cssText='width:100%;display:none';const q=h('input','',pOld);q.placeholder='Search by name…';const rs=h('div','results',pOld);let oldId=null;const picked=h('p','meta',fm,'');
+  wireSearch(q,rs,x=>{oldId=x;picked.textContent='Selected: '+full(people[x])});
+  let useOld=false;const setMode=o=>{useOld=o;bNew.classList.toggle('pri',!o);bOld.classList.toggle('pri',o);pNew.style.display=o?'none':'';pOld.style.display=o?'':'none';picked.style.display=o?'':'none';(o?q:g).focus()};
+  bNew.onclick=()=>setMode(false);bOld.onclick=()=>setMode(true);
+  const row=h('div','row',fm);const sv=h('button','btn pri',row,'Add');sv.type='submit';const cn=h('button','btn',row,'Cancel');cn.type='button';cn.onclick=()=>{editing=null;renderCard(id)};
+  fm.onsubmit=async e=>{e.preventDefault();let rid;
+    if(useOld){if(!oldId){toast('Pick someone from the list.');return}rid=oldId;if(rid===id){toast('That’s the same person.');return}}
+    else{if(!g.value.trim()&&!sn.value.trim()){toast('Type at least a first name or surname.');return}}
+    sv.disabled=true;sv.textContent='Adding…';
+    try{if(!useOld){rid=newId(g.value.trim(),sn.value.trim());const d={given:g.value.trim()||'?',surname:sn.value.trim()||null};if(bo.value.trim())d.born=bo.value.trim();if(!g.value.trim())d.unknown=true;await ddoc('people/'+rid).set(d)}
+      await linkRelative(id,kind,rid,pickU?pickU.value:null);editing=null;toast('Added '+full(people[rid]||{given:g.value,surname:sn.value}));renderCard(id)}
+    catch(err){sv.disabled=false;sv.textContent='Add';toast('Couldn’t add. Try again.')}};
+  setTimeout(()=>g.focus(),0)}
+async function linkRelative(id,kind,rid,uid){
+  if(kind==='child'){if(uid&&unions[uid]){const u=unions[uid];await ddoc('unions/'+uid).update({children:[...new Set([...(u.children||[]),rid])]})}
+    else await ddoc('unions/'+newUid()).set({partners:[id],children:[rid],order:Date.now()})}
+  else if(kind==='partner'){const solo=unionsWith(id,'partners').find(([k,u])=>(u.partners||[]).filter(x=>people[x]).length===1&&(u.children||[]).length);
+    if(solo)await ddoc('unions/'+solo[0]).update({partners:[id,rid]});else await ddoc('unions/'+newUid()).set({partners:[id,rid],children:[],order:Date.now()})}
+  else{const pu=unionsWith(id,'children')[0];if(pu)await ddoc('unions/'+pu[0]).update({partners:[...new Set([...(pu[1].partners||[]).filter(x=>people[x]),rid])]});
+    else await ddoc('unions/'+newUid()).set({partners:[rid],children:[id],order:Date.now()})}}
+async function unlinkParent(child,parent){try{for(const [k,u] of unionsWith(child,'children')){if(!(u.partners||[]).includes(parent))continue;
+    const others=(u.partners||[]).filter(x=>x!==parent&&people[x]);
+    if(others.length){await ddoc('unions/'+k).update({partners:others})}else await ddoc('unions/'+k).update({children:(u.children||[]).filter(x=>x!==child)})}
+  toast(full(people[parent])+' is no longer a parent of '+full(people[child]))}catch(e){toast('Couldn’t change that. Try again.')}}
+async function unlinkPartner(a,bb){try{for(const [k,u] of unionsWith(a,'partners')){if(!(u.partners||[]).includes(bb))continue;
+    if((u.children||[]).length)await ddoc('unions/'+k).update({partners:(u.partners||[]).filter(x=>x!==bb)});else await ddoc('unions/'+k).delete()}
+  toast('Removed the link between '+full(people[a])+' and '+full(people[bb]))}catch(e){toast('Couldn’t change that. Try again.')}}
+async function deletePerson(id){if(id===ME){toast('You can’t delete yourself from the tree.');return}
+  try{for(const [k,u] of Object.entries(unions)){const ps=(u.partners||[]).filter(x=>x!==id),cs=(u.children||[]).filter(x=>x!==id);
+      if(ps.length===(u.partners||[]).length&&cs.length===(u.children||[]).length)continue;
+      if(!ps.length||(!cs.length&&ps.length<2))await ddoc('unions/'+k).delete();else await ddoc('unions/'+k).update({partners:ps,children:cs})}
+    for(const [k,f] of Object.entries(photos))if((f.people||[]).includes(id)||(f.tags||[]).some(t=>t.id===id))await ddoc('photos/'+k).update({people:(f.people||[]).filter(x=>x!==id),tags:(f.tags||[]).filter(t=>t.id!==id)});
+    const name=full(people[id]);await ddoc('people/'+id).delete();closeCard();toast(name+' deleted')}catch(e){toast('Couldn’t delete. Try again.')}}
+
+/* photo viewer */
+const ov=$('ov');let lbList=[],lbI=0,lbFrom=null,galScroll=0;
+function closeOv(){ov.classList.remove('on');ov.textContent=''}
+function openPhoto(list,i,from){lbList=list;lbI=i;lbFrom=from||null;renderLb()}
+function lbBack(){if(lbFrom==='gallery')openGallery(true);else if(lbFrom==='avatar'&&people[avTarget])openAvatarPicker(avTarget);else closeOv()}
+function renderLb(){const pid=lbList[lbI],f=photos[pid];if(!f){closeOv();return}ov.textContent='';ov.classList.add('on');
+  const x=h('button','btn x',ov,lbFrom==='gallery'?'‹ Back to all photos':'‹ Back');x.onclick=lbBack;
+  const lb=h('div','lb',ov),st=h('div','stage',lb);const pic=h('div','pic',st);const im=h('img','',pic);im.src=blob(f.asset);im.alt=f.caption||'Family photo';
+  const tags=(Array.isArray(f.tags)?f.tags:[]).filter(t=>people[t.id]&&t.x>=0&&t.x<=1&&t.y>=0&&t.y<=1);
+  if(hideTags)pic.classList.add('hide-tags');
+  tags.forEach(t=>{const d=h('div','tg',pic);d.style.left=(t.x*100)+'%';d.style.top=(t.y*100)+'%';d.dataset.id=t.id;h('i','',d);const sp=h('span','',d,full(people[t.id]));
+    if(!canEdit){sp.onclick=e=>{e.stopPropagation();closeOv();select(t.id)};return}
+    d.classList.add('ed');const del=h('b','tx',d,'×');del.title='Remove this tag';del.setAttribute('role','button');del.setAttribute('aria-label','Remove tag for '+full(people[t.id]));
+    del.onclick=e=>{e.stopPropagation();saveTags(pid,tags.filter(z=>z!==t),(f.people||[]).filter(y=>y!==t.id))};
+    d.addEventListener('pointerdown',e=>{if(e.target===del||e.button>0)return;e.preventDefault();e.stopPropagation();const r=im.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,onName=e.target===sp;let moved=false,nx=t.x,ny=t.y;
+      try{d.setPointerCapture(e.pointerId)}catch(_){}
+      const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;d.classList.add('drag');
+        nx=Math.min(1,Math.max(0,t.x+(ev.clientX-sx)/r.width));ny=Math.min(1,Math.max(0,t.y+(ev.clientY-sy)/r.height));d.style.left=(nx*100)+'%';d.style.top=(ny*100)+'%'};
+      const up=()=>{d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);d.classList.remove('drag');
+        if(moved)saveTags(pid,tags.map(z=>z===t?{id:t.id,x:+nx.toFixed(4),y:+ny.toFixed(4)}:z),f.people||[]);else if(onName){closeOv();select(t.id)}};
+      d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)})});
+  const bar=h('div','stbar',st);{const dl=h('button','btn',bar,'↓ Download');dl.title='Download this photo';dl.onclick=()=>downloadPhoto(f,pid)}if(tags.length){const tb=h('button','btn',bar,hideTags?'Show names':'Hide names');tb.onclick=()=>{hideTags=!hideTags;renderLb()}}
+  if(canEdit){pic.classList.add('edit');
+    const clearTmp=()=>pic.querySelectorAll('.pop,.tg.tmp').forEach(n=>n.remove());st.addEventListener('pointerdown',e=>{if(!e.target.closest('.pic'))clearTmp()});
+    pic.addEventListener('click',e=>{if(e.target.closest('.tg,.pop'))return;clearTmp();const r=im.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;
+      const pop=h('div','pop',pic);pop.style.left=(x*100)+'%';pop.style.top=(y*100)+'%';const d=h('div','tg tmp',pic);d.style.left=(x*100)+'%';d.style.top=(y*100)+'%';h('i','',d);
+      const inp=h('input','',pop);inp.placeholder='Who is this?';inp.setAttribute('aria-label','Who is this?');const rs=h('div','results',pop);
+      const cancel=()=>{pop.remove();d.remove()};inp.addEventListener('blur',()=>setTimeout(()=>{if(pop.isConnected&&!pop.contains(document.activeElement)&&!inp.value.trim())cancel()},200));inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
+      wireSearch(inp,rs,id=>{const nt=tags.filter(t=>t.id!==id).concat([{id,x:+x.toFixed(4),y:+y.toFixed(4)}]);const np=[...new Set([...(f.people||[]),id])];
+        saveTags(pid,nt,np)},true);setTimeout(()=>inp.focus(),0)})}
+  if(lbList.length>1){const l=h('button','nav l',st,'‹'),r=h('button','nav r',st,'›');l.setAttribute('aria-label','Previous');r.setAttribute('aria-label','Next');
+    l.onclick=()=>{lbI=(lbI+lbList.length-1)%lbList.length;renderLb()};r.onclick=()=>{lbI=(lbI+1)%lbList.length;renderLb()}}
+  const sd=h('div','side',lb);
+  if(canEdit){h('h4','',sd,'Caption');const c=h('textarea','',sd);c.id='cap';c.rows=2;c.value=f.caption||'';
+    h('h4','',sd,'Date or year');const d=h('input','',sd);d.id='pdate';d.placeholder='e.g. 1958 or 1958-06-12';d.value=f.date||'';
+    const save=h('button','btn pri',h('div','row',sd),'Save');save.style.marginTop='8px';
+    save.onclick=async()=>{try{await ddoc('photos/'+pid).update({caption:c.value.trim(),date:d.value.trim()});toast('Saved')}catch(e){toast('Couldn’t save. Try again.')}}}
+  else{if(f.caption)h('p','',sd,f.caption);if(f.date)h('p','meta mono',sd,f.date)}
+  h('h4','',sd,'Who’s in it');const w=h('div','chips',sd);const ppl=(f.people||[]).filter(x=>people[x]);
+  ppl.forEach(x=>{const c=chip(w,x,canEdit?()=>saveTags(pid,tags.filter(t=>t.id!==x),ppl.filter(y=>y!==x)):null);
+    c.addEventListener('mouseenter',()=>pic.querySelectorAll('.tg').forEach(t=>t.classList.toggle('hl',t.dataset.id===x)));c.addEventListener('mouseleave',()=>pic.querySelectorAll('.tg').forEach(t=>t.classList.remove('hl')))});
+  if(!ppl.length)h('p','meta',sd,canEdit?'No one tagged yet. Click a face in the photo to tag them.':'No one tagged yet.');else if(canEdit)h('p','hint',sd,'Click a face to tag someone. Drag a name to move it, or press its × to remove it.');
+  if(canEdit){const s=h('div','search',sd);s.style.width='100%';s.style.marginTop='8px';const inp=h('input','',s);inp.id='tagq';inp.placeholder='Tag someone…';const rs=h('div','results',s);
+    inp.placeholder='Tag someone without a spot…';wireSearch(inp,rs,id=>{if(!ppl.includes(id))saveTags(pid,tags,[...ppl,id])});
+    if(ppl.length){h('h4','',sd,'Use as profile picture for');const w2=h('div','row',sd);ppl.forEach(x=>{const bt=h('button','btn',w2,full(people[x]));if(people[x].avatar===(f.thumb||f.asset))bt.classList.add('pri');bt.onclick=()=>setAvatar(x,f)})}
+    h('h4','',sd,'Remove');const del=h('button','btn del',sd,'Delete this photo');
+    del.onclick=async()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Click again to delete for good';return}
+      try{for(const x of Object.keys(people))if(people[x].avatar&&(people[x].avatar===f.thumb||people[x].avatar===f.asset))await ddoc('people/'+x).update({avatar:null});
+        await ddoc('photos/'+pid).delete();
+        lbList=lbList.filter(y=>y!==pid);if(!lbList.length)closeOv();else{lbI=Math.min(lbI,lbList.length-1);renderLb()}toast('Photo deleted')}catch(e){toast('Couldn’t delete. Try again.')}}}}
+let hideTags=false;
+async function downloadPhoto(f,pid){const name=((f.caption||'').trim()||(f.source||'photo')+' '+pid).replace(/[\\/:*?"<>|]+/g,' ').slice(0,80).trim()+'.jpg';
+  try{const r=await fetch(blob(f.asset));if(!r.ok)throw new Error('fetch');const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  catch(e){if(e&&/declin|cancel|denied/i.test(String(e.code||e.message||'')))return;toast('Couldn’t download the photo.')}}
+async function saveTags(pid,tags,list){document.activeElement?.blur?.();try{await ddoc('photos/'+pid).update({tags,people:list})}catch(e){toast('Couldn’t update tags.')}}
+async function setAvatar(id,f){try{await ddoc('people/'+id).update({avatar:f.thumb||f.asset});toast('Profile picture set for '+full(people[id]))}catch(e){toast('Couldn’t set the profile picture.')}}
+function openGallery(keep){ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Close');x.onclick=closeOv;const g0=h('div','gal',ov);
+  const top=h('div','row',g0);h('h2','',top,'All photos');if(canEdit){const a=h('button','btn pri',top,'+ Add photos');a.onclick=()=>pickFiles([])}
+  const list=Object.entries(photos).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')||(a[1].added||0)-(b[1].added||0));
+  if(!list.length){const e=h('div','empty',g0,canEdit?'No photos yet. Add some, then tag who’s in each one.':'No photos yet.');e.style.color='#cfd3dc';return}
+  const g=h('div','grid',g0);list.forEach(([pid,f],i)=>{const bt=h('button','',g);const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';bt.onclick=()=>{galScroll=g0.scrollTop;openPhoto(list.map(y=>y[0]),i,'gallery')}});if(keep)g0.scrollTop=galScroll}
+
+/* profile picture picker */
+let avTarget=null;
+function openAvatarPicker(id){avTarget=id;const p=people[id];ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'Close');x.onclick=closeOv;
+  const g0=h('div','gal avp',ov);h('h2','',g0,'Profile picture for '+full(p));
+  const top=h('div','row',g0);const up=h('button','btn pri',top,'Upload a picture');up.onclick=()=>{if(!assets){toast('Only the owner can add photos.');return}$('avfile').value='';$('avfile').click()};
+  if(okId(p.avatar)){const rm=h('button','btn',top,'Remove current picture');rm.onclick=async()=>{try{await ddoc('people/'+id).update({avatar:null});toast('Profile picture removed');closeOv()}catch(e){toast('Couldn’t remove it.')}}}
+  const ph=photosOf(id);
+  if(!ph.length){const e=h('p','empty',g0,'No photos of '+(p.given||full(p))+' are tagged yet. Upload one, or tag them in a photo first.');e.style.color='#cfd3dc';return}
+  h('p','hint',g0,'Pick a photo they’re tagged in, then crop it.').style.color='#cfd3dc';
+  const g=h('div','grid',g0);ph.forEach(([pid,f])=>{const bt=h('button','',g);bt.setAttribute('aria-label','Use this photo');const im=h('img','',bt);im.src=blob(okId(f.thumb)?f.thumb:f.asset);im.alt=f.caption||'';im.loading='lazy';
+    bt.onclick=()=>chooseAvatar(id,f)})}
+async function squareBlob(src,cx,cy,frac){const bm=await createImageBitmap(src);const side=Math.round(Math.min(bm.width,bm.height)*frac);
+  const sx=Math.round(Math.min(Math.max(cx*bm.width-side/2,0),bm.width-side)),sy=Math.round(Math.min(Math.max(cy*bm.height-side*0.45,0),bm.height-side));
+  const out=Math.min(400,side),c=document.createElement('canvas');c.width=c.height=out;c.getContext('2d').drawImage(bm,sx,sy,side,side,0,0,out,out);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',.88))}
+function chooseAvatar(id,f){const t=(Array.isArray(f.tags)?f.tags:[]).find(z=>z.id===id);
+  openCropper(id,blob(f.asset),t?t.x:.5,t?t.y:.4,t?.34:.7)}
+$('avfile').addEventListener('change',e=>{const file=e.target.files[0];if(!file||!avTarget)return;openCropper(avTarget,URL.createObjectURL(file),.5,.5,1)});
+function openCropper(id,src,cx,cy,frac){ov.textContent='';ov.classList.add('on');const x=h('button','btn x',ov,'‹ Back');x.onclick=()=>openAvatarPicker(id);
+  const w=h('div','gal avp crp',ov);h('h2','',w,'Crop the picture for '+full(people[id]));
+  h('p','hint',w,'Drag the circle onto the face. Use the slider or scroll to make it bigger or smaller.').style.color='#cfd3dc';
+  const box=h('div','cbox',w);const im=h('img','',box);im.alt='';im.draggable=false;const fr=h('div','cf',box);fr.setAttribute('aria-label','Crop area');
+  const ctl=h('div','row',w);ctl.style.marginTop='12px';h('span','',ctl,'Size').style.color='#cfd3dc';const rg=h('input','',ctl);rg.type='range';rg.min=8;rg.max=100;rg.value=Math.round(frac*100);rg.setAttribute('aria-label','Crop size');
+  const sv=h('button','btn pri',ctl,'Save profile picture');let W=0,H=0;
+  const fit=()=>{const s=frac*Math.min(W,H);cx=Math.min(Math.max(cx*W,s/2),W-s/2)/W;cy=Math.min(Math.max(cy*H,s/2),H-s/2)/H};
+  const draw=()=>{W=im.clientWidth;H=im.clientHeight;if(!W||!H)return;fit();const s=frac*Math.min(W,H);fr.style.width=fr.style.height=s+'px';fr.style.left=(cx*W-s/2)+'px';fr.style.top=(cy*H-s/2)+'px'};
+  im.onload=draw;im.onerror=()=>toast('Couldn’t open that picture.');im.src=src;const ro=new ResizeObserver(draw);ro.observe(box);
+  rg.oninput=()=>{frac=rg.value/100;draw()};
+  box.addEventListener('wheel',e=>{e.preventDefault();frac=Math.min(1,Math.max(.08,frac*(e.deltaY>0?1.06:.94)));rg.value=Math.round(frac*100);draw()},{passive:false});
+  fr.addEventListener('pointerdown',e=>{e.preventDefault();const sx=e.clientX,sy=e.clientY,ox=cx,oy=cy;try{fr.setPointerCapture(e.pointerId)}catch(_){}
+    const mv=ev=>{cx=ox+(ev.clientX-sx)/W;cy=oy+(ev.clientY-sy)/H;draw()};const up=()=>{fr.removeEventListener('pointermove',mv);fr.removeEventListener('pointerup',up);fr.removeEventListener('pointercancel',up)};
+    fr.addEventListener('pointermove',mv);fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up)});
+  sv.onclick=async()=>{if(!assets){toast('Only the owner can change pictures.');return}sv.disabled=true;sv.textContent='Saving…';
+    try{const nw=im.naturalWidth,nh=im.naturalHeight,side=frac*Math.min(nw,nh),out=Math.round(Math.min(400,side)),c=document.createElement('canvas');c.width=c.height=out;
+      c.getContext('2d').drawImage(im,cx*nw-side/2,cy*nh-side/2,side,side,0,0,out,out);
+      const b=await new Promise((res,rej)=>c.toBlob(z=>z?res(z):rej(new Error('encode')),'image/jpeg',.88));const A=await assets.upload(b,{type:'image/jpeg'});
+      await ddoc('people/'+id).update({avatar:A.id});ro.disconnect();toast('Profile picture set for '+full(people[id]));closeOv()}
+    catch(e){sv.disabled=false;sv.textContent='Save profile picture';toast('Couldn’t save the picture. Try again.')}}}
+
+/* undo */
+let undoing=false,undoStack=[];const UKEY='tree-undo-v1';
+try{undoStack=JSON.parse(localStorage.getItem(UKEY)||'[]')}catch(e){undoStack=[]}
+function saveUndo(){try{localStorage.setItem(UKEY,JSON.stringify(undoStack.slice(-40)))}catch(e){}$('undo').hidden=!canEdit||!undoStack.length}
+function rec(path){const [c,id]=path.split('/');const m={people,unions,photos}[c];if(!m||undoing)return;const now=Date.now();let g=undoStack[undoStack.length-1];
+  if(!g||now-g.t>2500){g={t:now,e:[]};undoStack.push(g);if(undoStack.length>40)undoStack.shift()}g.t=now;
+  if(!g.e.some(x=>x.p===path))g.e.push({p:path,v:m[id]?JSON.parse(JSON.stringify(m[id])):null});saveUndo()}
+function ddoc(path){const d=db.doc(path);return{set:(...a)=>{rec(path);return d.set(...a)},update:(...a)=>{rec(path);return d.update(...a)},delete:(...a)=>{rec(path);return d.delete(...a)},get:(...a)=>d.get(...a)}}
+async function undo(){const g=undoStack.pop();if(!g){toast('Nothing to undo');return}undoing=true;saveUndo();
+  try{for(const x of g.e.slice().reverse()){if(x.v===null)await db.doc(x.p).delete();else await db.doc(x.p).set(x.v)}editing=null;toast('Undone');if(selected&&people[selected])renderCard(selected)}
+  catch(e){undoStack.push(g);saveUndo();toast('Couldn’t undo. Try again.')}finally{undoing=false}}
+$('undo').onclick=undo;
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&canEdit&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+
+/* uploads */
+let pendingTags=[];
+function pickFiles(tags){if(!assets){toast('Only the owner can add photos.');return}pendingTags=tags;$('file').value='';$('file').click()}
+async function shrink(file,max,q){const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q))}
+$('file').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;let ok=0,firstId=null;
+  for(const [i,file] of files.entries()){toast('Uploading '+(i+1)+' of '+files.length+'…');
+    try{const big=await shrink(file,2200,.88),small=await shrink(file,320,.82);const A=await assets.upload(big,{type:'image/jpeg'}),T=await assets.upload(small,{type:'image/jpeg'});
+      const ref=db.collection('photos').doc();await ref.set({asset:A.id,thumb:T.id,caption:'',date:'',people:pendingTags.slice(),added:Date.now()});ok++;if(!firstId)firstId=ref.id;
+      for(const t of pendingTags)if(people[t]&&!people[t].avatar)await ddoc('people/'+t).update({avatar:T.id})}
+    catch(err){toast((err&&err.code==='too_large')?'That photo is too big.':'Couldn’t read '+file.name+'. Use JPEG or PNG.');await new Promise(r=>setTimeout(r,1500))}}
+  if(ok)toast(ok+(ok>1?' photos added':' photo added')+(pendingTags.length?'':'. Open one to tag who’s in it.'))});
+
+/* search */
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function wireSearch(inp,res,onPick){let act=0;const hide=()=>res.classList.remove('on');
+  const show=()=>{const t=norm(inp.value.trim());res.textContent='';if(!t){hide();return}
+    const hits=Object.entries(people).filter(([id,p])=>!p.unknown&&norm(full(p)+' '+(p.nickname||'')+' '+(p.place||'')).includes(t)).slice(0,12);act=0;
+    if(!hits.length){const b=h('button','',res,'No one by that name');b.disabled=true}
+    hits.forEach(([id,p],i)=>{const bt=h('button',i===0?'act':'',res,full(p));bt.setAttribute('role','option');const pr=(R[id]||{}).parents||[];
+      if(pr.length)h('small','',bt,'child of '+pr.map(x=>full(people[x])).join(' & '));bt.onmousedown=ev=>ev.preventDefault();bt.onclick=()=>{onPick(id);inp.value='';hide()}});res.classList.add('on')};
+  inp.addEventListener('input',show);inp.addEventListener('focus',show);inp.addEventListener('blur',()=>setTimeout(hide,150));
+  inp.addEventListener('keydown',e=>{const bs=res.querySelectorAll('button:not([disabled])');if(e.key==='Escape'){hide();return}if(!bs.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[act]?.classList.remove('act');act=(act+(e.key==='ArrowDown'?1:bs.length-1))%bs.length;bs[act].classList.add('act');bs[act].scrollIntoView({block:'nearest'})}
+    if(e.key==='Enter'){e.preventDefault();bs[act]?.click()}})}
+wireSearch($('q'),$('res'),id=>{select(id);$('q').blur()});
+
+$('close').onclick=closeCard;$('tree').addEventListener('click',()=>{if(selected)closeCard()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ov.classList.contains('on')){if(ov.querySelector('.lb'))lbBack();else closeOv()}else closeCard()}
+  if(ov.classList.contains('on')&&lbList.length>1&&ov.querySelector('.lb')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowLeft'){lbI=(lbI+lbList.length-1)%lbList.length;renderLb()}if(e.key==='ArrowRight'){lbI=(lbI+1)%lbList.length;renderLb()}}});
+$('fit').onclick=()=>{if(mode!=='all'){mode='all';unmark();draw()}fit()};$('me').onclick=()=>{const was=mode;mode='family';if(was!=='family'){vp.selectAll('*').remove();center=ME;draw()}select(ME)};$('gal').onclick=openGallery;
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(files){const parts=[],cen=[];let off=0;const enc=new TextEncoder();
+  for(const f of files){const nm=enc.encode(f.name),d=f.data,crc=crc32(d);const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+    parts.push(lh.buffer,nm,d);const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(ch.buffer,nm);off+=30+nm.length+d.length}
+  const cs=cen.reduce((a,x)=>a+(x.byteLength),0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=await window.claude?.use('downloads');if(!dl){toast('Downloads aren’t available here.');return}
+  bt.disabled=true;const ids=new Set();Object.values(photos).forEach(f=>{if(okId(f.asset))ids.add(f.asset);if(okId(f.thumb))ids.add(f.thumb)});Object.values(people).forEach(p=>{if(okId(p.avatar))ids.add(p.avatar)});
+  const enc=new TextEncoder(),files=[{name:'data.json',data:enc.encode(JSON.stringify({exportedAt:new Date().toISOString(),people,unions,photos}))}];
+  const list=[...ids];let done=0,missing=0;
+  try{for(let i=0;i<list.length;i+=6){await Promise.all(list.slice(i,i+6).map(async id=>{try{const r=await fetch(blob(id));if(!r.ok)throw 0;files.push({name:'assets/'+id,data:new Uint8Array(await r.arrayBuffer())})}catch(e){missing++}done++}));bt.textContent='Exporting… '+Math.round(done/list.length*100)+'%'}
+    bt.textContent='Saving…';const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    await dl.save({filename:'family-app-export-'+stamp+'.zip',data:makeZip(files)});toast(missing?('Saved. '+missing+' picture(s) couldn’t be read.'):'Saved. Tell Claude to update the family app.')}
+  catch(e){if(!(e&&/declin/i.test(String(e.code||''))))toast('Couldn’t save the export.')}
+  finally{bt.disabled=false;bt.textContent='Export for app'}}
+$('exp').onclick=exportForApp;
+
+$('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.4);$('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.4);
+window.addEventListener('hashchange',()=>{const x=idOf(location.hash.slice(1));if(x&&x!==selected)select(x)});
+
+function setState(title,msg){stateEl.textContent='';if(!title){stateEl.style.display='none';return}stateEl.style.display='grid';const d=h('div','',stateEl);h('b','',d,title);d.appendChild(document.createTextNode(msg))}
+let pend=null;function soon(){clearTimeout(pend);pend=setTimeout(()=>{if(!gotP||!gotU)return;if(!Object.keys(people).length){setState('The tree is empty','No people have been added yet.');return}setState(null);draw()},60)}
+function photosChanged(){const n=Object.keys(photos).length;$('pc').textContent=n?String(n):'';if(laidOut)soon();if(ov.classList.contains('on')){if(ov.querySelector('.lb')&&!(ov.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))renderLb();else if(ov.querySelector('.gal')&&!ov.querySelector('.avp'))openGallery(true)}}
+
+window.__appReady.then(d=>{people=d.people||{};unions=d.unions||{};photos=d.photos||{};gotP=gotU=true;soon();photosChanged()});
+}
+</script>
+</body>
+</html>
