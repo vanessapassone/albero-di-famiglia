@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero di famiglia</title>
-<!-- build 20261205204618 -->
+<!-- build 20261205214219 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -138,7 +138,7 @@ button.big{border:0;padding:0;cursor:pointer;position:relative}button.big::after
 
 .hide-tags .tg .tx{display:none}
 .pop{position:absolute;z-index:5;width:240px;transform:translate(-50%,10px);line-height:1.5}
-.pop .results{position:static;display:block;margin-top:4px}
+.pop .results{position:static;display:block;margin-top:4px}.pop .results:empty{display:none}
 .stbar{position:absolute;top:12px;right:12px;display:flex;gap:6px}
 .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.1);border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
 .nav.l{left:12px}.nav.r{right:12px}
@@ -220,7 +220,7 @@ button.big{border:0;padding:0;cursor:pointer;position:relative}button.big::after
 <script src="vendor/dagre.min.js"></script>
 <script>
 {
-const ME='vanessa_passone',NS='http://www.w3.org/2000/svg',CW=176,CH=64;
+let ME='vanessa_passone';const NS='http://www.w3.org/2000/svg',CW=176,CH=64;
 const $=id=>document.getElementById(id);
 const svg=d3.select('#tree'),vp=d3.select('#vp'),stateEl=$('state');
 let people={},unions={},photos={},pos={},selected=null,laidOut=false,gotP=false,gotU=false;
@@ -309,7 +309,7 @@ function computeLayout(people,unions,dagre){
 const zoom=d3.zoom().scaleExtent([.06,2.5]).on('zoom',e=>{vp.attr('transform',e.transform);$('tree').classList.toggle('far',e.transform.k<.55)});
 svg.call(zoom).on('dblclick.zoom',null);
 let mode='family',center=ME;
-function legend(){const l=document.querySelector('.legend');if(l&&selected&&people[selected]&&$('tree').classList.contains('focus')){l.textContent='';l.append(h('i'),full(people[selected])+'’s blood line: all ancestors and descendants');return}if(l)l.innerHTML=mode==='family'?'<i></i>Family view · click anyone to center on them · <b>Whole tree</b> shows everyone':'<i></i>Vanessa’s direct line · zoom in to see photos'}
+function legend(){const l=document.querySelector('.legend');if(l&&selected&&people[selected]&&$('tree').classList.contains('focus')){l.textContent='';l.append(h('i'),full(people[selected])+'’s blood line: all ancestors and descendants');return}if(l){l.textContent='';l.append(h('i'));if(mode==='family'){l.append('Family view · click anyone to center on them · ');h('b','',l,'Whole tree');l.append(' shows everyone')}else l.append((people[ME]?full(people[ME]):'Your')+'’s direct line · zoom in to see photos')}}
 function famLayout(f){const S=new Set([f]);const add=x=>{if(x&&people[x])S.add(x)};
   const ue=Object.entries(unions);const asChild=id=>ue.filter(([k,u])=>(u.children||[]).includes(id));const asPartner=id=>ue.filter(([k,u])=>(u.partners||[]).includes(id));
   const parentsOf=id=>asChild(id).flatMap(([k,u])=>u.partners||[]).filter(x=>people[x]);
@@ -774,9 +774,9 @@ async function restoreBackup(b,progress){if(!okId(b.asset))throw new Error('bad'
     for(const id in have)if(!(id in want))ops.push(()=>db.doc(c+'/'+id).delete())}
   for(let i=0;i<ops.length;i++){progress('Restoring… '+(i+1)+' of '+ops.length);await ops[i]()}undoStack=[];saveUndo()}
 $('inb').onclick=()=>openInbox();
-window.__api={people:()=>people,unions:()=>unions,photos:()=>photos,R:()=>R,full,h,toast,wireSearch,blob,okId,select,closeOv,ov,chip,photosOf,avatarInto,initials,openPhoto,renderLb:()=>renderLb(),renderCard:id=>{editing=null;renderCard(id)},setEditing:id=>{editing=id},squareBlob,shrink,selected:()=>selected};
+window.__api={people:()=>people,unions:()=>unions,photos:()=>photos,R:()=>R,full,h,toast,wireSearch,blob,okId,select,closeOv,ov,chip,photosOf,avatarInto,initials,openPhoto,renderLb:()=>renderLb(),renderCard:id=>{editing=null;renderCard(id)},setEditing:id=>{editing=id},squareBlob,shrink,selected:()=>selected,me:()=>ME,setMe:id=>{if(!people[id])return;ME=id;center=id;mode='family';R=rel();computeDirect();vp.selectAll('*').remove();draw();select(id)}};
 
-window.__appReady.then(d=>{people=d.people||{};unions=d.unions||{};photos=d.photos||{};gotP=gotU=true;soon();photosChanged()});
+window.__appReady.then(d=>{people=d.people||{};unions=d.unions||{};photos=d.photos||{};try{const m=localStorage.getItem('fam-me');if(m&&people[m]){ME=m;center=m}}catch(e){}gotP=gotU=true;soon();photosChanged()});
 }
 </script>
 </body>
