@@ -1,12 +1,12 @@
 // Family tree app service worker.
 // Keeps the app working offline and turns encrypted pictures (e/<id>.bin)
 // into viewable images (img/<id>) using the key the page stored after unlock.
-const BUILD = '20261205195726';
+const BUILD = '20261205204618';
 const SHELL = 'shell-' + BUILD;
 const ENC = 'enc-v1';          // encrypted pictures never change for a given id, so this cache survives builds
 const FONTS = 'fonts-v1';
-const SHELL_FILES = ['./', 'index.html', 'unlock.js', 'vendor/d3.min.js', 'vendor/dagre.min.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'meta.json', 'data.bin'];
+const SHELL_FILES = ['./', 'index.html', 'unlock.js', 'suggest.js', 'vendor/d3.min.js', 'vendor/dagre.min.js',
+  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'meta.json', 'data.bin', 'inbox.bin'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -91,7 +91,7 @@ self.addEventListener('fetch', e => {
   if (rel.startsWith('img/')) { e.respondWith(picture(decodeURIComponent(rel.slice(4)))); return; }
 
   // Page, data and settings: network first so relatives see updates, cache when offline.
-  if (rel === '' || rel === 'index.html' || rel === 'data.bin' || rel === 'meta.json') {
+  if (rel === '' || rel === 'index.html' || rel === 'data.bin' || rel === 'inbox.bin' || rel === 'meta.json') {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
       const keyUrl = rel === '' ? 'index.html' : rel;
