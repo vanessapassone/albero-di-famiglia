@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261205224832 -->
+<!-- build 20261205225044 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -690,8 +690,10 @@ async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=awai
 /* publish: pressing Pubblica writes publish/request and sends Claude a comment, which wakes Claude to publish
    the tree to the relatives' app right away. Claude writes publish/state when done. The 8 PM job publishes
    anything not yet published, in case she forgets. */
-let pubDocs={};
+let pubDocs={},pubWas=null,pubDone=0;
 function pubRender(){const b=$('pub');if(!b)return;const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0),q=r>d;
+  if(pubWas===true&&!q){pubDone=Date.now();toast('Pubblicato! I parenti vedono le tue modifiche.');setTimeout(pubRender,8000)}pubWas=q;
+  if(!q&&Date.now()-pubDone<7900){b.classList.add('pri');b.textContent='Pubblicato! ✓';b.title='Ultima pubblicazione: '+when(d)+'.';return}
   const later=q&&(pubDocs.request||{}).sent===false;b.classList.toggle('pri',q);b.textContent=later?'In coda per le 20:00':q?'Pubblicazione in corso…':'Pubblica';
   b.title=(q?'Claude sta mandando le tue modifiche all’app dei parenti.':'Manda subito le modifiche recenti all’app dei parenti. (Se te ne dimentichi, partono comunque alle 20:00.)')+(d?' Ultima pubblicazione: '+when(d)+'.':'')}
 $('pub').onclick=async()=>{const b=$('pub');const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0);
