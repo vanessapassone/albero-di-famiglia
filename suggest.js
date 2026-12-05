@@ -102,15 +102,15 @@
     saveSent(sent().concat([{ sid, kind, at: obj.at, state: 'queued', ...rec }]));
     await flush();
     const ok = sent().find(x => x.sid === sid).state === 'sent';
-    A.toast(ok ? 'Thanks! ' + owner() + ' will review this.' : 'Saved on this device. It will be sent when you’re back online.');
+    A.toast(ok ? 'Grazie! ' + owner() + ' lo guarderà.' : 'Salvato su questo dispositivo. Verrà inviato quando torni online.');
   }
   window.addEventListener('online', () => flush());
 
   /* ---------- small UI helpers ---------- */
   const h = (...a) => A.h(...a);
   const personName = id => A.full(A.people()[id]);
-  const LBL = { given: 'First name', surname: 'Surname', nickname: 'Nickname', born: 'Born', died: 'Died', place: 'Place' };
-  const HINT = { given: 'e.g. Lucia', born: 'Year or date, e.g. 1921', died: 'Year or date. Leave empty if living', place: 'e.g. Montona', nickname: 'Optional' };
+  const LBL = { given: 'Nome', surname: 'Cognome', nickname: 'Soprannome', born: 'Nato/a', died: 'Morto/a', place: 'Luogo' };
+  const HINT = { given: 'es. Lucia', born: 'Anno o data, es. 1921', died: 'Anno o data. Lascia vuoto se è vivo/a', place: 'es. Montona', nickname: 'Facoltativo' };
   function field(fm, label, name, val, ph, area) {
     const l = h('label', '', fm); h('span', '', l, label);
     const i = h(area ? 'textarea' : 'input', '', l); if (area) i.rows = 4; i.name = name; i.value = val || ''; if (ph) i.placeholder = ph; return i;
@@ -123,22 +123,30 @@
     return { b, fm, back: () => A.renderCard(id) };
   }
   function footer(fm, onBack, label) {
-    const nm = field(fm, 'Your name', 'by', myName(), 'So ' + owner() + ' knows who sent it');
+    const nm = field(fm, 'Il tuo nome', 'by', myName(), 'Così ' + owner() + ' sa chi l’ha mandato');
     nm.required = true; nm.autocomplete = 'name';
-    h('p', 'hint', fm, owner() + ' reviews every suggestion before it appears in the tree.');
+    h('p', 'hint', fm, owner() + ' controlla ogni suggerimento prima che compaia nell’albero.');
     const row = h('div', 'row', fm);
-    const sv = h('button', 'btn pri', row, label || 'Send to ' + owner()); sv.type = 'submit';
-    const cn = h('button', 'btn', row, 'Cancel'); cn.type = 'button'; cn.onclick = onBack;
+    const sv = h('button', 'btn pri', row, label || 'Invia a ' + owner()); sv.type = 'submit';
+    const cn = h('button', 'btn', row, 'Annulla'); cn.type = 'button'; cn.onclick = onBack;
     return { nm, sv };
   }
   function wire(fm, sv, go, after) {
     fm.onsubmit = async e => {
       e.preventDefault();
-      if (!fm.elements.by.value.trim()) { A.toast('Add your name first.'); fm.elements.by.focus(); return; }
-      sv.disabled = true; const t = sv.textContent; sv.textContent = 'Sending…';
+      if (!fm.elements.by.value.trim()) { A.toast('Scrivi prima il tuo nome.'); fm.elements.by.focus(); return; }
+      sv.disabled = true; const t = sv.textContent; sv.textContent = 'Invio…';
       try { const r = await go(fm.elements.by.value.trim()); if (r === false) { sv.disabled = false; sv.textContent = t; return; } after(); }
-      catch (err) { sv.disabled = false; sv.textContent = t; A.toast('Couldn’t prepare that. Try again.'); }
+      catch (err) { sv.disabled = false; sv.textContent = t; A.toast('Qualcosa non ha funzionato. Riprova.'); }
     };
+  }
+  // Period (decade) dropdown plus an optional exact date; typing a year picks the decade.
+  function periodFields(fm, cur, date) {
+    const l = h('label', '', fm); h('span', '', l, 'Periodo (più o meno)');
+    const sel = A.decSelect(l, cur); sel.name = 'decade';
+    const d = field(fm, 'Data precisa (se la ricordi)', 'date', date, 'es. 12/06/1958 o estate 1982');
+    d.addEventListener('input', () => { const x = A.decOf({ date: d.value }); if (x != null) sel.value = String(x); });
+    return { get: () => (sel.value ? +sel.value : null) };
   }
   const val = (fm, n) => (fm.elements[n] ? fm.elements[n].value.trim() : '');
   const cut = (s, n) => String(s || '').trim().slice(0, n);
@@ -146,66 +154,66 @@
   /* ---------- person forms ---------- */
   function formEdit(id) {
     const p = A.people()[id];
-    const { fm, back } = shell(id, 'Suggest an edit for ' + personName(id), 'Change only what you know. Leave the rest as it is.');
+    const { fm, back } = shell(id, 'Correggi i dati di ' + personName(id), 'Cambia solo quello che sai. Il resto lascialo com’è.');
     const before = {};
     Object.keys(LBL).forEach(k => { const v = p[k] && p[k] !== '?' ? p[k] : ''; before[k] = v; field(fm, LBL[k], k, v, HINT[k]); });
-    field(fm, 'How do you know? (optional)', 'why', '', 'e.g. It’s on her birth certificate', true);
+    field(fm, 'Come lo sai? (facoltativo)', 'why', '', 'es. È scritto sul certificato di nascita', true);
     const { sv } = footer(fm, back);
     wire(fm, sv, by => {
       const fields = {};
       Object.keys(LBL).forEach(k => { const v = cut(val(fm, k), 200); if (v !== before[k]) fields[k] = v; });
-      if (!Object.keys(fields).length) { A.toast('Nothing has changed yet.'); return false; }
-      return submit('edit', { by, person: id, personName: personName(id), fields, before, why: cut(val(fm, 'why'), 2000) }, { person: id, label: 'Edit details of ' + personName(id) });
+      if (!Object.keys(fields).length) { A.toast('Non hai ancora cambiato niente.'); return false; }
+      return submit('edit', { by, person: id, personName: personName(id), fields, before, why: cut(val(fm, 'why'), 2000) }, { person: id, label: 'Dati di ' + personName(id) });
     }, back);
     setTimeout(() => fm.elements.given.focus(), 0);
   }
   function formNote(id) {
-    const { fm, back } = shell(id, 'Add a memory about ' + personName(id), 'A story, a habit, where they lived or worked, anything you remember.');
-    const t = field(fm, 'Story or memory', 'text', '', 'What do you remember?', true); t.rows = 7; t.required = true;
-    field(fm, 'Where does it come from? (optional)', 'source', '', 'e.g. Nonna told me this');
+    const { fm, back } = shell(id, 'Un ricordo di ' + personName(id), 'Una storia, un’abitudine, dove viveva o lavorava, qualsiasi cosa ricordi.');
+    const t = field(fm, 'Storia o ricordo', 'text', '', 'Cosa ricordi?', true); t.rows = 7; t.required = true;
+    field(fm, 'Da dove viene? (facoltativo)', 'source', '', 'es. Me l’ha raccontato la nonna');
     const { sv } = footer(fm, back);
     wire(fm, sv, by => submit('note', { by, person: id, personName: personName(id), text: cut(val(fm, 'text'), 4000), source: cut(val(fm, 'source'), 300) },
-      { person: id, label: 'Memory about ' + personName(id) }), back);
+      { person: id, label: 'Ricordo di ' + personName(id) }), back);
     setTimeout(() => t.focus(), 0);
   }
   function formAdd(id) {
     const p = A.people()[id], who = p.given && p.given !== '?' ? p.given : personName(id);
-    const { fm, back } = shell(id, 'Add a relative of ' + personName(id), 'Fill in what you know. Anything can be left empty.');
-    const l = h('label', '', fm); h('span', '', l, 'Who are they to ' + who + '?');
+    const { fm, back } = shell(id, 'Aggiungi un parente di ' + personName(id), 'Scrivi quello che sai. Tutto il resto può restare vuoto.');
+    const l = h('label', '', fm); h('span', '', l, 'Chi è per ' + who + '?');
     const rel = h('select', '', l); rel.name = 'rel';
-    [['child', who + '’s child'], ['parent', who + '’s parent'], ['partner', who + '’s husband, wife or partner']].forEach(([k, t]) => { h('option', '', rel, t).value = k; });
-    const ol = h('label', '', fm); h('span', '', ol, 'Other parent'); const other = h('select', '', ol); other.name = 'other';
+    [['child', 'Figlio o figlia di ' + who], ['parent', 'Genitore di ' + who], ['partner', 'Marito, moglie o compagno/a di ' + who]].forEach(([k, t]) => { h('option', '', rel, t).value = k; });
+    const ol = h('label', '', fm); h('span', '', ol, 'L’altro genitore'); const other = h('select', '', ol); other.name = 'other';
     const us = Object.entries(A.unions()).filter(([k, u]) => (u.partners || []).includes(id));
-    us.forEach(([k, u]) => { h('option', '', other, (u.partners || []).filter(x => x !== id && A.people()[x]).map(personName).join(' & ') || 'Not known').value = k; });
-    h('option', '', other, 'Someone else, or I don’t know').value = '';
-    const sync = () => { ol.style.display = rel.value === 'child' && us.length ? '' : 'none'; fm.elements.surname.placeholder = rel.value === 'child' && p.surname ? 'e.g. ' + p.surname : ''; };
+    us.forEach(([k, u]) => { h('option', '', other, (u.partners || []).filter(x => x !== id && A.people()[x]).map(personName).join(' & ') || 'Non si sa').value = k; });
+    h('option', '', other, 'Qualcun altro, o non lo so').value = '';
+    const sync = () => { ol.style.display = rel.value === 'child' && us.length ? '' : 'none'; fm.elements.surname.placeholder = rel.value === 'child' && p.surname ? 'es. ' + p.surname : ''; };
     Object.keys(LBL).forEach(k => field(fm, LBL[k], k, '', HINT[k]));
-    field(fm, 'Notes', 'text', '', 'Stories, memories, or where this comes from (e.g. “Nonna told me”)', true);
+    field(fm, 'Note', 'text', '', 'Storie, ricordi, o da dove lo sai (es. “me l’ha detto la nonna”)', true);
     rel.onchange = sync; sync();
     const { sv } = footer(fm, back);
     wire(fm, sv, by => {
       const fields = {}; Object.keys(LBL).forEach(k => { const v = cut(val(fm, k), 200); if (v) fields[k] = v; });
-      if (!fields.given && !fields.surname) { A.toast('Add at least a first name or a surname.'); return false; }
+      if (!fields.given && !fields.surname) { A.toast('Scrivi almeno un nome o un cognome.'); return false; }
       const nm = [fields.given, fields.surname].filter(Boolean).join(' ');
       return submit('add', { by, person: id, personName: personName(id), rel: rel.value, other: rel.value === 'child' ? other.value : '', fields, text: cut(val(fm, 'text'), 4000) },
-        { person: id, label: 'New ' + rel.value + ' of ' + personName(id) + ': ' + nm });
+        { person: id, label: ({ child: 'Nuovo figlio/a', parent: 'Nuovo genitore', partner: 'Nuovo partner' }[rel.value] || 'Nuovo parente') + ' di ' + personName(id) + ': ' + nm });
     }, back);
     setTimeout(() => fm.elements.given.focus(), 0);
   }
   function formFlag(id) {
-    const { b, fm, back } = shell(id, 'Something wrong with ' + personName(id) + '?');
-    const l = h('label', '', fm); h('span', '', l, 'What’s the problem?');
+    const { b, fm, back } = shell(id, 'Qualcosa non va su ' + personName(id) + '?');
+    const l = h('label', '', fm); h('span', '', l, 'Qual è il problema?');
     const sel = h('select', '', l); sel.name = 'issue';
-    [['wrong', 'Some information is wrong'], ['duplicate', 'This person appears twice in the tree'], ['other', 'Something else']].forEach(([k, t]) => { h('option', '', sel, t).value = k; });
-    const dl = h('div', 'search', fm); dl.style.width = '100%'; const q = h('input', '', dl); q.placeholder = 'Who is the other copy? Search by name…'; const rs = h('div', 'results', dl);
+    [['wrong', 'Qualche informazione è sbagliata'], ['duplicate', 'Questa persona è due volte nell’albero'], ['other', 'Altro']].forEach(([k, t]) => { h('option', '', sel, t).value = k; });
+    const dl = h('div', 'search', fm); dl.style.width = '100%'; const q = h('input', '', dl); q.placeholder = 'Dov’è l’altra copia? Cerca per nome…'; const rs = h('div', 'results', dl);
     const picked = h('p', 'meta', fm, ''); let dup = null;
-    A.wireSearch(q, rs, x => { dup = x; picked.textContent = 'Same person as: ' + personName(x); });
+    A.wireSearch(q, rs, x => { dup = x; picked.textContent = 'Stessa persona di: ' + personName(x); });
     const sync = () => { const on = sel.value === 'duplicate'; dl.style.display = on ? '' : 'none'; picked.style.display = on ? '' : 'none'; };
     sel.onchange = sync; sync();
-    const t = field(fm, 'Tell ' + owner() + ' more', 'text', '', 'What’s wrong, and what should it say?', true); t.required = true;
+    const t = field(fm, 'Spiega a ' + owner(), 'text', '', 'Cosa è sbagliato, e cosa dovrebbe dire?', true); t.required = true;
     const { sv } = footer(fm, back);
     wire(fm, sv, by => submit('flag', { by, person: id, personName: personName(id), issue: sel.value, dup: sel.value === 'duplicate' ? dup : null, text: cut(val(fm, 'text'), 4000) },
-      { person: id, label: 'Problem reported on ' + personName(id) }), back);
+      { person: id, label: 'Problema su ' + personName(id) }), back);
   }
 
   /* ---------- photos ---------- */
@@ -226,7 +234,7 @@
       list.forEach((t, i) => {
         const d = h('div', 'tg tmp new', pic); d.style.left = t.x * 100 + '%'; d.style.top = t.y * 100 + '%'; h('i', '', d);
         h('span', '', d, t.id ? personName(t.id) : t.name);
-        const x = h('b', 'tx', d, '×'); x.title = 'Remove'; x.onclick = e => { e.stopPropagation(); list.splice(i, 1); draw(); onChange(); };
+        const x = h('b', 'tx', d, '×'); x.title = 'Togli'; x.onclick = e => { e.stopPropagation(); list.splice(i, 1); draw(); onChange(); };
       });
     };
     pic.addEventListener('click', e => {
@@ -234,11 +242,11 @@
       const r = im.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       if (x < 0 || x > 1 || y < 0 || y > 1) return;
       const pop = h('div', 'pop', pic); pop.style.left = x * 100 + '%'; pop.style.top = y * 100 + '%';
-      const inp = h('input', '', pop); inp.placeholder = 'Who is this?'; inp.setAttribute('aria-label', 'Who is this?');
+      const inp = h('input', '', pop); inp.placeholder = 'Chi è?'; inp.setAttribute('aria-label', 'Chi è?');
       const rs = h('div', 'results', pop);
       const add = h('button', 'btn', pop, ''); add.type = 'button'; add.style.cssText = 'width:100%;margin-top:4px;height:auto;min-height:40px;white-space:normal'; add.hidden = true;
       const put = t => { list.push({ ...t, x: +x.toFixed(4), y: +y.toFixed(4) }); pop.remove(); draw(); onChange(); };
-      inp.addEventListener('input', () => { const v = inp.value.trim(); add.hidden = !v; add.textContent = 'Not in the tree? Tag as “' + v + '”'; });
+      inp.addEventListener('input', () => { const v = inp.value.trim(); add.hidden = !v; add.textContent = 'Non è nell’albero? Scrivi “' + v + '”'; });
       inp.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); pop.remove(); } });
       add.onclick = ev => { ev.stopPropagation(); put({ name: inp.value.trim().slice(0, 80) }); };
       A.wireSearch(inp, rs, id => put({ id }), true);
@@ -249,88 +257,89 @@
   }
   function sheet(title) {
     const ov = A.ov; ov.textContent = ''; ov.classList.add('on');
-    const x = h('button', 'btn x', ov, 'Close'); x.onclick = A.closeOv;
+    const x = h('button', 'btn x', ov, 'Chiudi'); x.onclick = A.closeOv;
     const s = h('div', 'sheet', ov); h('h2', '', s, title); return s;
   }
   async function photoForm(file, ppl) {
     let big;
-    try { big = await A.shrink(file, 1600, 0.85); } catch (e) { A.toast('Couldn’t open that picture. Try a JPEG or PNG.'); return; }
-    const s = sheet('Add a photo');
-    h('p', 'meta', s, 'Click on each face to say who it is. ' + owner() + ' will review the photo before it’s added.');
+    try { big = await A.shrink(file, 1600, 0.85); } catch (e) { A.toast('Non riesco ad aprire questa foto. Prova con un JPEG o PNG.'); return; }
+    const s = sheet('Aggiungi una foto');
+    h('p', 'meta', s, 'Tocca ogni volto per dire chi è. ' + owner() + ' guarderà la foto prima di aggiungerla.');
     const pic = h('div', 'pic sm', s); const im = h('img', '', pic); im.alt = ''; im.src = URL.createObjectURL(big);
     const tags = [];
     const who = h('div', 'chips', s);
     const sync = () => { who.textContent = ''; ppl.filter(x => !tags.some(t => t.id === x)).forEach(x => A.chip(who, x, () => { ppl = ppl.filter(y => y !== x); sync(); })); };
     tagger(pic, im, tags, sync); sync();
     const fm = h('form', 'efm', s);
-    field(fm, 'Caption', 'caption', '', 'Who, where, what’s happening', true).rows = 2;
-    field(fm, 'Year or date', 'date', '', 'e.g. 1958 or summer 1960');
+    field(fm, 'Didascalia', 'caption', '', 'Chi, dove, cosa succede', true).rows = 2;
+    const dec = periodFields(fm, null, '');
     const { sv } = footer(fm, A.closeOv);
     wire(fm, sv, by => {
       const tg = tags.map(t => t.id ? { id: t.id, x: t.x, y: t.y } : { name: t.name, x: t.x, y: t.y });
-      return submit('photo', { by, caption: cut(val(fm, 'caption'), 500), date: cut(val(fm, 'date'), 40), tags: tg, people: ppl.slice(), file: 0 },
-        { photo: null, person: ppl[0] || null, label: 'New photo' + (val(fm, 'caption') ? ': ' + cut(val(fm, 'caption'), 60) : '') }, [big]);
+      return submit('photo', { by, caption: cut(val(fm, 'caption'), 500), date: cut(val(fm, 'date'), 40), decade: dec.get(), tags: tg, people: ppl.slice(), file: 0 },
+        { photo: null, person: ppl[0] || null, label: 'Foto nuova' + (val(fm, 'caption') ? ': ' + cut(val(fm, 'caption'), 60) : '') }, [big]);
     }, A.closeOv);
   }
   function photoHook(pid, c) {
     if (!cfg) return;
     const sd = c.sd, f = c.f;
     const pend = pendingFor('photo', pid);
-    h('h4', '', sd, 'Help with this photo');
-    if (pend.length) h('p', 'pend', sd, pend.length + (pend.length > 1 ? ' suggestions' : ' suggestion') + ' waiting for ' + owner());
+    h('h4', '', sd, 'Aiuta con questa foto');
+    if (pend.length) h('p', 'pend', sd, pend.length + (pend.length > 1 ? ' suggerimenti in attesa di ' : ' suggerimento in attesa di ') + owner());
     const row = h('div', 'row', sd);
-    const tb = h('button', 'btn', row, 'Tag someone');
-    const cb = h('button', 'btn', row, 'Suggest caption or year');
+    const tb = h('button', 'btn', row, 'Di’ chi c’è');
+    const cb = h('button', 'btn', row, 'Didascalia o periodo');
     const inPhoto = (f.people || []).filter(x => A.people()[x]);
-    let ab = null; if (inPhoto.length) ab = h('button', 'btn', row, 'Use as profile picture');
+    let ab = null; if (inPhoto.length) ab = h('button', 'btn', row, 'Usa come foto profilo');
     const area = h('div', '', sd);
     tb.onclick = () => {
-      area.textContent = ''; h('p', 'hint', area, 'Click on a face in the photo, then pick who it is.');
+      area.textContent = ''; h('p', 'hint', area, 'Tocca un volto nella foto, poi scegli chi è.');
       const list = []; const fm = h('form', 'efm', area);
-      const { sv } = footer(fm, () => A.renderLb(), 'Send tags');
+      const { sv } = footer(fm, () => A.renderLb(), 'Invia i nomi');
       sv.disabled = true;
-      tagger(c.pic, c.im, list, () => { sv.disabled = !list.length; sv.textContent = list.length ? 'Send ' + list.length + (list.length > 1 ? ' tags' : ' tag') : 'Send tags'; });
+      tagger(c.pic, c.im, list, () => { sv.disabled = !list.length; sv.textContent = list.length ? 'Invia ' + list.length + (list.length > 1 ? ' nomi' : ' nome') : 'Invia i nomi'; });
       wire(fm, sv, by => submit('tag', { by, photo: pid, tags: list.map(t => t.id ? { id: t.id, x: t.x, y: t.y } : { name: t.name, x: t.x, y: t.y }) },
-        { photo: pid, label: 'Tags on a photo' + (f.caption ? ': ' + cut(f.caption, 50) : '') }), () => A.renderLb());
+        { photo: pid, label: 'Nomi su una foto' + (f.caption ? ': ' + cut(f.caption, 50) : '') }), () => A.renderLb());
     };
     cb.onclick = () => {
       area.textContent = ''; const fm = h('form', 'efm', area);
-      field(fm, 'Caption', 'caption', f.caption || '', 'Who, where, what’s happening', true).rows = 3;
-      field(fm, 'Year or date', 'date', f.date || '', 'e.g. 1958');
-      field(fm, 'How do you know? (optional)', 'why', '');
+      field(fm, 'Didascalia', 'caption', f.caption || '', 'Chi, dove, cosa succede', true).rows = 3;
+      const dec = periodFields(fm, A.decOf(f), f.date || '');
+      field(fm, 'Come lo sai? (facoltativo)', 'why', '');
       const { sv } = footer(fm, () => A.renderLb());
       wire(fm, sv, by => {
         const d = {}; if (val(fm, 'caption') !== (f.caption || '')) d.caption = cut(val(fm, 'caption'), 500); if (val(fm, 'date') !== (f.date || '')) d.date = cut(val(fm, 'date'), 40);
-        if (!Object.keys(d).length) { A.toast('Nothing has changed yet.'); return false; }
-        return submit('photoinfo', { by, photo: pid, ...d, before: { caption: f.caption || '', date: f.date || '' }, why: cut(val(fm, 'why'), 1000) }, { photo: pid, label: 'Caption for a photo' });
+        if (dec.get() !== A.decOf(f) && dec.get() != null) d.decade = dec.get();
+        if (!Object.keys(d).length) { A.toast('Non hai ancora cambiato niente.'); return false; }
+        return submit('photoinfo', { by, photo: pid, ...d, before: { caption: f.caption || '', date: f.date || '' }, why: cut(val(fm, 'why'), 1000) }, { photo: pid, label: 'Didascalia o periodo di una foto' });
       }, () => A.renderLb());
     };
     if (ab) ab.onclick = () => {
-      area.textContent = ''; h('p', 'hint', area, 'Whose profile picture should this be?');
+      area.textContent = ''; h('p', 'hint', area, 'Di chi deve essere la foto profilo?');
       const fm = h('form', 'efm', area); let who = null;
       const r2 = h('div', 'row', fm);
       inPhoto.forEach(x => { const b = h('button', 'btn', r2, personName(x)); b.type = 'button'; b.onclick = () => { who = x; r2.querySelectorAll('.btn').forEach(y => y.classList.toggle('pri', y === b)); }; });
       const { sv } = footer(fm, () => A.renderLb());
-      wire(fm, sv, by => { if (!who) { A.toast('Pick a person first.'); return false; }
-        return submit('avatar', { by, person: who, personName: personName(who), photo: pid }, { person: who, photo: pid, label: 'Profile picture for ' + personName(who) }); }, () => A.renderLb());
+      wire(fm, sv, by => { if (!who) { A.toast('Scegli prima una persona.'); return false; }
+        return submit('avatar', { by, person: who, personName: personName(who), photo: pid }, { person: who, photo: pid, label: 'Foto profilo di ' + personName(who) }); }, () => A.renderLb());
     };
   }
 
   /* ---------- my suggestions ---------- */
-  const STATE = { a: 'Approved', p: 'Partly approved', r: 'Not used', h: 'Handled' };
+  const STATE = { a: 'Approvato', p: 'Approvato in parte', r: 'Non usato', h: 'Gestito' };
   function mine() {
-    const s = sheet('My suggestions');
+    const s = sheet('I miei suggerimenti');
     const l = sent().slice().reverse();
-    if (!l.length) { h('div', 'empty', s, 'You haven’t sent anything yet. Open a person or a photo to suggest a change.'); return; }
-    h('p', 'meta', s, 'Only you can see this list. It lives on this device.');
+    if (!l.length) { h('div', 'empty', s, 'Non hai ancora mandato niente. Apri una persona o una foto per suggerire qualcosa.'); return; }
+    h('p', 'meta', s, 'Solo tu vedi questo elenco. Resta su questo dispositivo.');
     l.forEach(x => {
-      const c = h('div', 'sg', s); const t = h('div', 'sgh', c); h('b', '', t, x.label || 'Suggestion');
-      h('span', 'meta', t, new Date(x.at).toLocaleDateString());
+      const c = h('div', 'sg', s); const t = h('div', 'sgh', c); h('b', '', t, x.label || 'Suggerimento');
+      h('span', 'meta', t, new Date(x.at).toLocaleDateString('it-IT'));
       const d = decided(x.sid);
-      h('span', 'badge' + (d === 'r' ? ' no' : ''), t, d ? STATE[d] || 'Decided' : x.state === 'queued' ? 'Not sent yet' : 'Waiting for ' + owner());
-      if (x.person && A.people()[x.person]) { const o = h('button', 'btn', c, 'Open ' + personName(x.person)); o.style.height = '32px'; o.onclick = () => { A.closeOv(); A.select(x.person); }; }
+      h('span', 'badge' + (d === 'r' ? ' no' : ''), t, d ? STATE[d] || 'Deciso' : x.state === 'queued' ? 'Non ancora inviato' : 'In attesa di ' + owner());
+      if (x.person && A.people()[x.person]) { const o = h('button', 'btn', c, 'Apri ' + personName(x.person)); o.style.height = '32px'; o.onclick = () => { A.closeOv(); A.select(x.person); }; }
     });
-    if (l.some(x => x.state === 'queued')) { const r = h('button', 'btn pri', s, 'Try sending again'); r.style.marginTop = '8px'; r.onclick = async () => { r.disabled = true; await flush(); mine(); }; }
+    if (l.some(x => x.state === 'queued')) { const r = h('button', 'btn pri', s, 'Riprova a inviare'); r.style.marginTop = '8px'; r.onclick = async () => { r.disabled = true; await flush(); mine(); }; }
   }
   function updateBtn() {
     const b = document.getElementById('mine'); if (!b) return;
@@ -344,28 +353,28 @@
   function becomeMe(id) {
     try { localStorage.setItem(ME_KEY, id); if (!myName()) localStorage.setItem(NAME_KEY, personName(id)); } catch (e) {}
     A.closeOv(); A.setMe(id);
-    A.toast('The tree now opens on your family, ' + (A.people()[id].given || personName(id)) + '.');
+    A.toast('Ciao ' + (A.people()[id].given || personName(id)) + '! L’albero ora si apre sulla tua famiglia.');
   }
   function meRow(id, b) {
     const c = chosen();
-    if (id === A.me() && c === id) { h('p', 'hint', b, 'This is you. The tree opens on your family.'); return; }
+    if (id === A.me() && c === id) { h('p', 'hint', b, 'Sei tu. L’albero si apre sulla tua famiglia.'); return; }
     if (id === A.me()) return;
-    const bt = h('button', 'btn', b, 'This is me'); bt.title = 'Open the tree on this person’s family every time';
+    const bt = h('button', 'btn', b, 'Sono io'); bt.title = 'Apri sempre l’albero sulla famiglia di questa persona';
     bt.style.cssText = 'height:32px;font-size:13px;margin-top:16px';
     bt.onclick = () => becomeMe(id);
   }
   function askWho() {
-    const s = sheet('Who are you?');
+    const s = sheet('Chi sei?');
     s.closest('.ov').querySelector('.x').onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
-    h('p', 'meta', s, 'Find your name so the tree opens on your own family. You only do this once on this device.');
+    h('p', 'meta', s, 'Cerca il tuo nome: così l’albero si apre sulla tua famiglia. Lo fai una volta sola su questo dispositivo.');
     const box = h('div', 'search', s); box.style.cssText = 'width:100%;margin-top:14px';
-    const q = h('input', '', box); q.placeholder = 'Type your name…'; q.setAttribute('aria-label', 'Your name');
+    const q = h('input', '', box); q.placeholder = 'Scrivi il tuo nome…'; q.setAttribute('aria-label', 'Il tuo nome');
     const rs = h('div', 'results', box);
     A.wireSearch(q, rs, id => becomeMe(id));
     const row = h('div', 'row', s); row.style.marginTop = '16px';
-    const sk = h('button', 'btn', row, 'I’m not in the tree / skip');
+    const sk = h('button', 'btn', row, 'Non ci sono nell’albero / salta');
     sk.onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
-    h('p', 'hint', s, 'You can change it any time with “This is me” on someone’s card.');
+    h('p', 'hint', s, 'Puoi cambiarlo quando vuoi con “Sono io” sulla scheda di una persona.');
     setTimeout(() => q.focus(), 50);
   }
 
@@ -377,16 +386,16 @@
       if (!cfg) return;
       const p = A.people()[id], who = p.given && p.given !== '?' ? p.given : personName(id);
       const pend = pendingFor('person', id);
-      if (pend.length) { const hd = b.querySelector('.hd'); const pp = h('p', 'pend', null, pend.length + (pend.length > 1 ? ' suggestions' : ' suggestion') + ' waiting for ' + owner()); hd ? hd.after(pp) : b.prepend(pp); }
+      if (pend.length) { const hd = b.querySelector('.hd'); const pp = h('p', 'pend', null, pend.length + (pend.length > 1 ? ' suggerimenti in attesa di ' : ' suggerimento in attesa di ') + owner()); hd ? hd.after(pp) : b.prepend(pp); }
       const box = h('div', 'sgx', b);
-      h('h3', '', box, 'Know something about ' + who + '?');
+      h('h3', '', box, 'Sai qualcosa di ' + who + '?');
       const row = h('div', 'row', box);
-      [['Suggest an edit', formEdit], ['Add a memory', formNote], ['Add a relative', formAdd], ['Add a photo', () => pickPhoto([id])], ['Something’s wrong', formFlag]]
+      [['Correggi i dati', formEdit], ['Aggiungi un ricordo', formNote], ['Aggiungi un parente', formAdd], ['Aggiungi una foto', () => pickPhoto([id])], ['C’è un errore', formFlag]]
         .forEach(([t, fn]) => { const bt = h('button', 'btn', row, t); bt.onclick = () => fn(id); });
-      h('p', 'hint', box, 'Nothing changes until ' + owner() + ' approves it.');
+      h('p', 'hint', box, 'Non cambia niente finché ' + owner() + ' non approva.');
     },
     photo: photoHook,
-    gallery(top) { if (!cfg) return; const a = h('button', 'btn pri', top, '+ Add a photo'); a.onclick = () => pickPhoto([]); }
+    gallery(top) { if (!cfg) return; const a = h('button', 'btn pri', top, '+ Aggiungi una foto'); a.onclick = () => pickPhoto([]); }
   };
 
   const CSS = '.sgx{margin-top:22px;padding-top:6px;border-top:1px solid var(--edge)}.sgx .row{gap:6px}' +
@@ -400,8 +409,8 @@
       cfg = await loadCfg();
       if (!cfg) return;
       const g = document.getElementById('gal');
-      const b = document.createElement('button'); b.className = 'btn'; b.id = 'mine'; b.title = 'Suggestions you sent';
-      b.append('My suggestions '); const sp = document.createElement('span'); sp.className = 'mono'; b.append(sp);
+      const b = document.createElement('button'); b.className = 'btn'; b.id = 'mine'; b.title = 'I suggerimenti che hai mandato';
+      b.append('I miei suggerimenti '); const sp = document.createElement('span'); sp.className = 'mono'; b.append(sp);
       g.after(b); b.onclick = mine; updateBtn();
       flush();
       const cur = A.selected && A.selected(); if (cur && document.getElementById('card').classList.contains('on')) A.renderCard(cur);

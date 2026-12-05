@@ -62,15 +62,15 @@
     if (!el) {
       el = document.createElement('div'); el.id = 'lock-screen';
       el.innerHTML = '<form class="lk"><div class="lk-mark" aria-hidden="true"></div><h1>Albero di famiglia</h1>' +
-        '<p class="lk-sub">This family archive is private. Enter the family password to open it.</p>' +
-        '<input id="lk-pw" type="password" autocomplete="current-password" autocapitalize="none" placeholder="Family password" aria-label="Family password" required>' +
-        '<button class="btn pri" id="lk-go" type="submit">Open</button><p class="lk-err" id="lk-err" role="alert"></p>' +
-        '<p class="lk-foot">You only need to do this once on each device.</p></form>';
+        '<p class="lk-sub">Questo archivio di famiglia è privato. Scrivi la password di famiglia per aprirlo.</p>' +
+        '<input id="lk-pw" type="password" autocomplete="current-password" autocapitalize="none" placeholder="Password di famiglia" aria-label="Password di famiglia" required>' +
+        '<button class="btn pri" id="lk-go" type="submit">Apri</button><p class="lk-err" id="lk-err" role="alert"></p>' +
+        '<p class="lk-foot">Lo fai una volta sola su ogni dispositivo.</p></form>';
       document.body.appendChild(el);
       el.querySelector('form').addEventListener('submit', async ev => {
         ev.preventDefault();
         const go = document.getElementById('lk-go'), err = document.getElementById('lk-err');
-        go.disabled = true; go.textContent = 'Opening…'; err.textContent = '';
+        go.disabled = true; go.textContent = 'Apro…'; err.textContent = '';
         try {
           await load();
           const raw = await derive(document.getElementById('lk-pw').value);
@@ -80,10 +80,10 @@
           await swReady();
           el.remove(); resolveReady(data);
         } catch (e) {
-          err.textContent = e.message === 'wrong' ? 'That password didn’t work. Check it and try again.'
-            : e.message === 'nosw' ? 'This browser can’t open the archive. Try Safari on iPhone or Chrome on Android.'
-            : 'Couldn’t open the archive. Check your connection and try again.';
-          go.disabled = false; go.textContent = 'Open';
+          err.textContent = e.message === 'wrong' ? 'Password sbagliata. Controllala e riprova.'
+            : e.message === 'nosw' ? 'Questo browser non riesce ad aprire l’archivio. Prova Safari su iPhone o Chrome su Android.'
+            : 'Non riesco ad aprire l’archivio. Controlla la connessione e riprova.';
+          go.disabled = false; go.textContent = 'Apri';
         }
       });
     }
@@ -102,8 +102,8 @@
       }
       lockScreen();
     } catch (e) {
-      lockScreen(e.message === 'nosw' ? 'This browser can’t open the archive. Try Safari on iPhone or Chrome on Android.'
-        : 'Couldn’t reach the archive. Check your connection and try again.');
+      lockScreen(e.message === 'nosw' ? 'Questo browser non riesce ad aprire l’archivio. Prova Safari su iPhone o Chrome su Android.'
+        : 'Non riesco a raggiungere l’archivio. Controlla la connessione e riprova.');
     }
   }
 
