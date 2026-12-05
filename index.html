@@ -16,8 +16,8 @@
 <script src="unlock.js"></script>
 <script src="suggest.js"></script>
 
-<title>Albero di famiglia</title>
-<!-- build 20261205221048 -->
+<title>Albero genealogico</title>
+<!-- build 20261205225044 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -188,7 +188,7 @@ select.decsel{width:100%}
 </head>
 <body>
 <header>
-  <h1>Albero di famiglia</h1>
+  <h1>Albero genealogico</h1>
   <span class="count mono" id="count"></span>
   <span class="grow"></span>
   <div class="search">
@@ -202,14 +202,13 @@ select.decsel{width:100%}
     <button class="btn" id="me">La mia famiglia</button>
     <button class="btn" id="undo" hidden title="Annulla l’ultima modifica (Ctrl/Cmd+Z)">↶ Annulla</button>
     <button class="btn" id="gal">Foto <span class="mono" id="pc"></span></button>
-    <button class="btn" id="lock" title="Dimentica la password su questo dispositivo">Blocca</button>
     <button class="btn" id="inb" hidden title="Suggerimenti dei parenti e copie di sicurezza">Suggerimenti <span class="mono" id="ic"></span></button>
-    <button class="btn" id="exp" hidden title="Salva tutto (persone, foto, tag) in un file per l’app di famiglia">Esporta per l’app</button>
+    <button class="btn" id="pub" hidden>Pubblica</button>
   </div>
 </header>
 <main>
-  <svg id="tree" role="img" aria-label="Albero di famiglia"><g id="vp"></g></svg>
-  <div class="state" id="state"><div><b>Apro l’albero di famiglia…</b>Carico nomi, note e foto di tutti.</div></div>
+  <svg id="tree" role="img" aria-label="Albero genealogico"><g id="vp"></g></svg>
+  <div class="state" id="state"><div><b>Apro l’albero genealogico…</b>Carico nomi, note e foto di tutti.</div></div>
   <div class="legend"><i></i>Linea diretta · avvicinati per vedere le foto</div>
   <aside class="card" id="card" aria-live="polite">
     <button class="btn x" id="close" aria-label="Chiudi">&times;</button>
@@ -372,7 +371,11 @@ function cardInto(gr,id){const p=people[id];
     if(dates)el('text',{class:'mt',x:60,y:p.surname?53:46},gr,fits(dates,17));
     if(n2){const bg=el('g',{class:'pc',transform:`translate(${CW-30},8)`},gr);el('rect',{width:22,height:15,rx:7.5},bg);el('text',{x:11,y:11},bg,n2>99?'99':String(n2))}
 }
-function orth(pts,r=7){let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
+/* remove small sideways jogs (a few px) between two vertical runs: the run after the jog moves over to line up */
+function straighten(src){const pts=src.map(p=>({x:p.x,y:p.y}));for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x;
+    if(Math.abs(b.y-a.y)<0.5&&Math.abs(dx)>0.5&&Math.abs(dx)<18){const bx=b.x;for(let j=i+1;j<pts.length&&Math.abs(pts[j].x-bx)<0.5;j++)pts[j].x=a.x}}
+  return pts.filter((p,i)=>{if(i===0||i===pts.length-1)return true;const a=pts[i-1],c=pts[i+1];return !((Math.abs(a.x-p.x)<0.5&&Math.abs(c.x-p.x)<0.5)||(Math.abs(a.y-p.y)<0.5&&Math.abs(c.y-p.y)<0.5))})}
+function orth(pts,r=7){pts=straighten(pts);let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
   if(!c){d+=`L${b.x} ${b.y}`;break}const l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y);const rr=Math.min(r,l1/2,l2/2);if(rr<1){d+=`L${b.x} ${b.y}`;continue}
   const p1={x:b.x-(b.x-a.x)/l1*rr,y:b.y-(b.y-a.y)/l1*rr},p2={x:b.x+(c.x-b.x)/l2*rr,y:b.y+(c.y-b.y)/l2*rr};d+=`L${p1.x} ${p1.y}Q${b.x} ${b.y} ${p2.x} ${p2.y}`}return d}
 function bez(a,b){const dx=Math.max(30,(b.x-a.x)/2);return `M${a.x} ${a.y}C${a.x+dx} ${a.y} ${b.x-dx} ${b.y} ${b.x} ${b.y}`}
@@ -684,7 +687,25 @@ async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=awai
     await dl.save({filename:'family-app-export-'+stamp+'.zip',data:makeZip(files)});toast(missing?('Salvato. '+missing+' foto non leggibili.'):'Salvato. Di’ a Claude di aggiornare l’app di famiglia.')}
   catch(e){if(!(e&&/declin/i.test(String(e.code||''))))toast('Non sono riuscito a salvare l’esportazione.')}
   finally{bt.disabled=false;bt.textContent='Esporta per l’app'}}
-$('exp').onclick=exportForApp;
+/* publish: pressing Pubblica writes publish/request and sends Claude a comment, which wakes Claude to publish
+   the tree to the relatives' app right away. Claude writes publish/state when done. The 8 PM job publishes
+   anything not yet published, in case she forgets. */
+let pubDocs={},pubWas=null,pubDone=0;
+function pubRender(){const b=$('pub');if(!b)return;const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0),q=r>d;
+  if(pubWas===true&&!q){pubDone=Date.now();toast('Pubblicato! I parenti vedono le tue modifiche.');setTimeout(pubRender,8000)}pubWas=q;
+  if(!q&&Date.now()-pubDone<7900){b.classList.add('pri');b.textContent='Pubblicato! ✓';b.title='Ultima pubblicazione: '+when(d)+'.';return}
+  const later=q&&(pubDocs.request||{}).sent===false;b.classList.toggle('pri',q);b.textContent=later?'In coda per le 20:00':q?'Pubblicazione in corso…':'Pubblica';
+  b.title=(q?'Claude sta mandando le tue modifiche all’app dei parenti.':'Manda subito le modifiche recenti all’app dei parenti. (Se te ne dimentichi, partono comunque alle 20:00.)')+(d?' Ultima pubblicazione: '+when(d)+'.':'')}
+$('pub').onclick=async()=>{const b=$('pub');const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0);
+  if(r>d&&(pubDocs.request||{}).sent!==false&&Date.now()-r<10*60*1000){toast('Già in corso: tra qualche minuto i parenti vedono le modifiche.');return}
+  b.disabled=true;
+  try{const cm=await window.claude?.use('comments');let sent=false;
+    if(cm&&(await cm.canSendToClaude().catch(()=>'off'))==='available'){
+      try{await cm.sendToClaude({anchor:await cm.anchorFor(b),text:'Pubblica adesso: manda le ultime modifiche dell’albero (persone, date, foto) all’app dei parenti.'});sent=true}catch(e){}}
+    await db.doc('publish/request').set({at:Date.now(),sent});
+    toast(sent?'Pubblicazione avviata: tra qualche minuto i parenti vedono le modifiche.':'Claude ora non è raggiungibile: le modifiche partono alle 20:00.')}
+  catch(e){toast('Non sono riuscito a pubblicare. Riprova.')}
+  b.disabled=false};
 
 $('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.4);$('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.4);
 window.addEventListener('hashchange',()=>{const x=idOf(location.hash.slice(1));if(x&&x!==selected)select(x)});

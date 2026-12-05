@@ -1,12 +1,12 @@
 {
- "name": "Albero di famiglia",
+ "name": "Albero genealogico",
  "short_name": "Famiglia",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#2457ff",
- "description": "Albero di famiglia e archivio foto privato",
+ "description": "Albero genealogico e archivio foto privato",
  "icons": [
   {
    "src": "icons/icon-192.png",
