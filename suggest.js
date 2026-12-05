@@ -338,10 +338,43 @@
     b.querySelector('span').textContent = n ? String(n) : '';
   }
 
+  /* ---------- who is looking: the tree opens on their family ---------- */
+  const ME_KEY = 'fam-me';
+  const chosen = () => { try { return localStorage.getItem(ME_KEY); } catch (e) { return null; } };
+  function becomeMe(id) {
+    try { localStorage.setItem(ME_KEY, id); if (!myName()) localStorage.setItem(NAME_KEY, personName(id)); } catch (e) {}
+    A.closeOv(); A.setMe(id);
+    A.toast('The tree now opens on your family, ' + (A.people()[id].given || personName(id)) + '.');
+  }
+  function meRow(id, b) {
+    const c = chosen();
+    if (id === A.me() && c === id) { h('p', 'hint', b, 'This is you. The tree opens on your family.'); return; }
+    if (id === A.me()) return;
+    const bt = h('button', 'btn', b, 'This is me'); bt.title = 'Open the tree on this person’s family every time';
+    bt.style.cssText = 'height:32px;font-size:13px;margin-top:16px';
+    bt.onclick = () => becomeMe(id);
+  }
+  function askWho() {
+    const s = sheet('Who are you?');
+    s.closest('.ov').querySelector('.x').onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
+    h('p', 'meta', s, 'Find your name so the tree opens on your own family. You only do this once on this device.');
+    const box = h('div', 'search', s); box.style.cssText = 'width:100%;margin-top:14px';
+    const q = h('input', '', box); q.placeholder = 'Type your name…'; q.setAttribute('aria-label', 'Your name');
+    const rs = h('div', 'results', box);
+    A.wireSearch(q, rs, id => becomeMe(id));
+    const row = h('div', 'row', s); row.style.marginTop = '16px';
+    const sk = h('button', 'btn', row, 'I’m not in the tree / skip');
+    sk.onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
+    h('p', 'hint', s, 'You can change it any time with “This is me” on someone’s card.');
+    setTimeout(() => q.focus(), 50);
+  }
+
   /* ---------- hooks into the tree page ---------- */
   window.__hooks = {
     card(id, b) {
-      if (!cfg || !A.people()[id]) return;
+      if (!A || !A.people()[id]) return;
+      meRow(id, b);
+      if (!cfg) return;
       const p = A.people()[id], who = p.given && p.given !== '?' ? p.given : personName(id);
       const pend = pendingFor('person', id);
       if (pend.length) { const hd = b.querySelector('.hd'); const pp = h('p', 'pend', null, pend.length + (pend.length > 1 ? ' suggestions' : ' suggestion') + ' waiting for ' + owner()); hd ? hd.after(pp) : b.prepend(pp); }
@@ -362,8 +395,10 @@
   document.addEventListener('DOMContentLoaded', () => {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     window.__appReady.then(async () => {
-      A = window.__api; cfg = await loadCfg();
-      if (!cfg || !A) return;
+      A = window.__api; if (!A) return;
+      const c = chosen(); if (c === null || (c !== '-' && !A.people()[c])) setTimeout(askWho, 400);
+      cfg = await loadCfg();
+      if (!cfg) return;
       const g = document.getElementById('gal');
       const b = document.createElement('button'); b.className = 'btn'; b.id = 'mine'; b.title = 'Suggestions you sent';
       b.append('My suggestions '); const sp = document.createElement('span'); sp.className = 'mono'; b.append(sp);
