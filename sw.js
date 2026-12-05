@@ -1,7 +1,7 @@
 // Family tree app service worker.
 // Keeps the app working offline and turns encrypted pictures (e/<id>.bin)
 // into viewable images (img/<id>) using the key the page stored after unlock.
-const BUILD = '20261205213327';
+const BUILD = '20261205214219';
 const SHELL = 'shell-' + BUILD;
 const ENC = 'enc-v1';          // encrypted pictures never change for a given id, so this cache survives builds
 const FONTS = 'fonts-v1';
