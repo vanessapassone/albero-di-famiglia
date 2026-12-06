@@ -63,10 +63,14 @@
       el = document.createElement('div'); el.id = 'lock-screen';
       el.innerHTML = '<form class="lk"><div class="lk-mark" aria-hidden="true"></div><h1>Albero genealogico</h1>' +
         '<p class="lk-sub">Questo archivio di famiglia è privato. Scrivi la password di famiglia per aprirlo.</p>' +
-        '<input id="lk-pw" type="password" autocomplete="current-password" autocapitalize="none" placeholder="Password di famiglia" aria-label="Password di famiglia" required>' +
-        '<button class="btn pri" id="lk-go" type="submit">Apri</button><p class="lk-err" id="lk-err" role="alert"></p>' +
-        '<p class="lk-foot">Lo fai una volta sola su ogni dispositivo.</p></form>';
+        '<label class="lk-lab" for="lk-pw">Password di famiglia</label><div class="lk-pwr">' +
+        '<input id="lk-pw" type="password" autocomplete="current-password" autocapitalize="none" placeholder="Scrivi la password" required>' +
+        '<button type="button" class="lk-eye" id="lk-eye" aria-label="Mostra la password">Mostra</button></div>' +
+        '<button class="btn pri" id="lk-go" type="submit">Apri l’albero</button><p class="lk-err" id="lk-err" role="alert"></p>' +
+        '<p class="lk-foot">Basta una volta sola su ogni dispositivo.</p></form>';
       document.body.appendChild(el);
+      const eye = document.getElementById('lk-eye');
+      eye.onclick = () => { const pw = document.getElementById('lk-pw'), show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? 'Nascondi' : 'Mostra'; eye.setAttribute('aria-label', show ? 'Nascondi la password' : 'Mostra la password'); pw.focus(); };
       el.querySelector('form').addEventListener('submit', async ev => {
         ev.preventDefault();
         const go = document.getElementById('lk-go'), err = document.getElementById('lk-err');
@@ -83,7 +87,7 @@
           err.textContent = e.message === 'wrong' ? 'Password sbagliata. Controllala e riprova.'
             : e.message === 'nosw' ? 'Questo browser non riesce ad aprire l’archivio. Prova Safari su iPhone o Chrome su Android.'
             : 'Non riesco ad aprire l’archivio. Controlla la connessione e riprova.';
-          go.disabled = false; go.textContent = 'Apri';
+          go.disabled = false; go.textContent = 'Apri l’albero';
         }
       });
     }
