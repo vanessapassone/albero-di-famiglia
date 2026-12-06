@@ -18,7 +18,7 @@
 <script src="app.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261206110439 -->
+<!-- build 20261206111707 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -276,7 +276,7 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
 /* single photo: big photo, light details panel */
 .lb .side{padding:24px}
 .lb .side h4{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
-.lb .side p:first-child{font:600 20px/1.3 Inter,sans-serif;margin:0 0 4px}
+.lb .side p:first-child,.lb .side>.grab+p{font:600 20px/1.3 Inter,sans-serif;margin:0 0 4px}
 .ov>.x{border-radius:12px;background:rgba(255,255,255,.12);border:0;color:#fff}
 .stbar .btn{background:rgba(255,255,255,.12);border:0;color:#fff}
 .nav{background:rgba(255,255,255,.14)}
@@ -320,7 +320,7 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
   .gal .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
   .gal{padding:60px 16px 24px}
   body.ov-gal .ov>.x{display:none}
-  .lb .side{border-radius:24px 24px 0 0;max-height:52vh}
+  .lb .side{border-radius:24px 24px 0 0}
   .ov>.x{max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis}
   .stbar{top:12px;right:12px}
   .stbar .btn{padding:0 12px}
@@ -329,6 +329,27 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
 .side .hint{font:400 13.5px/1.45 Inter,sans-serif!important;letter-spacing:0!important;color:var(--soft)!important;margin:10px 0 4px!important}
 @media(max-width:600px){.ov:not(:has(>.gal)){background:#0b0d12}}
 .ov:has(>.sheet)>.x{background:var(--panel);color:var(--ink);border:1px solid var(--edge)}
+.hide-tags .tg:not(.tmp){display:none}
+.lb .side .tagbtn{margin-bottom:10px}
+@media(max-width:600px){
+  .lb.bsx{display:block;position:relative;height:100%}
+  .lb.bsx .stage{position:absolute;left:0;right:0;top:0;bottom:var(--sh,45%);padding:56px 8px 10px;transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
+  .lb.bsx .pic img{max-height:var(--imh,50vh);transition:max-height .28s cubic-bezier(.2,.8,.2,1)}
+  .lb.bsx .side{position:absolute;left:0;right:0;bottom:0;height:var(--sh,45%);max-height:none;overflow-y:auto;padding:0 20px 28px;border-top:0;box-shadow:0 -8px 30px rgba(0,0,0,.25);transition:height .28s cubic-bezier(.2,.8,.2,1)}
+  .lb.bsx.drag .side,.lb.bsx.drag .stage,.lb.bsx.drag .pic img{transition:none}
+  .lb .grab{position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:10px 0 12px;margin:0 -20px 4px;background:var(--panel);cursor:grab;touch-action:none}
+  .lb .grab i{width:40px;height:5px;border-radius:3px;background:var(--line)}
+  .lb .tagnote{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);padding:9px 14px;border-radius:999px;background:var(--acc);color:#fff;font:600 13.5px/1.3 Inter,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none}
+  .lb.tagging .side .hint{display:none}
+}
+.hd .big.sugav{position:relative;cursor:pointer;overflow:visible}
+.hd .big.sugav::after{content:'';position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/16px no-repeat}
+.hd .big.sugav img{border-radius:50%}
+.avpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.avpick button{aspect-ratio:1;border:3px solid transparent;border-radius:12px;padding:0;overflow:hidden;background:var(--edge);cursor:pointer}
+.avpick button img{width:100%;height:100%;object-fit:cover;display:block}
+.avpick button.on{border-color:var(--acc)}
+@media(max-width:600px){.lb.bsx.hi .stage .nav,.lb.bsx.hi .stage .tg{display:none}}
 </style>
 </head>
 <body>
