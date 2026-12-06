@@ -17,7 +17,7 @@
 <script src="suggest.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261206091325 -->
+<!-- build 20261206092213 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -196,6 +196,7 @@ select.decsel{width:100%}
     <div class="results" id="res" role="listbox"></div>
   </div>
   <div class="tools">
+    <button class="btn" id="rl" aria-label="Ricarica" title="Ricarica">&#8635;</button>
     <button class="btn" id="zout" aria-label="Rimpicciolisci">&minus;</button>
     <button class="btn" id="zin" aria-label="Ingrandisci">+</button>
     <button class="btn" id="fit">Tutto l’albero</button>
@@ -690,7 +691,16 @@ async function exportForApp(){const bt=$('exp');if(!canEdit)return;const dl=awai
 /* publish: pressing Pubblica writes publish/request and sends Claude a comment, which wakes Claude to publish
    the tree to the relatives' app right away. Claude writes publish/state when done. The 8 PM job publishes
    anything not yet published, in case she forgets. */
-let pubDocs={},pubWas=null,pubDone=0;
+let pubDocs={},pubWas=null,pubDone=0,snapBusy=false;
+/* snapshot of the tree as an asset, so Claude publishes exactly what is here (and the 8 PM run has the latest) */
+async function pubSnap(force){if(!canEdit||!assets||snapBusy)return (pubDocs.snapshot||{}).asset||null;snapBusy=true;
+  try{const inb={};for(const k in inbox)inb[k]={status:inbox[k].status||'new'};
+    const txt=JSON.stringify({people,unions,photos,inbox:inb});
+    let h1=0x811c9dc5,h2=5381;for(let i=0;i<txt.length;i++){const c=txt.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2,33)^c}const hash=(h1>>>0).toString(16)+(h2>>>0).toString(16)+txt.length.toString(16);
+    const cur=pubDocs.snapshot||{};if(!force&&cur.hash===hash&&cur.asset)return cur.asset;if(cur.hash===hash&&cur.asset)return cur.asset;
+    const A=await assets.upload(new Blob([txt],{type:'application/json'}),{type:'application/json'});
+    await db.doc('publish/snapshot').set({asset:A.id,hash,at:Date.now()});return A.id}
+  catch(e){return null}finally{snapBusy=false}}
 function pubRender(){const b=$('pub');if(!b)return;const r=+((pubDocs.request||{}).at||0),d=+((pubDocs.state||{}).at||0),q=r>d;
   if(pubWas===true&&!q){pubDone=Date.now();toast('Pubblicato! I parenti vedono le tue modifiche.');setTimeout(pubRender,8000)}pubWas=q;
   if(!q&&Date.now()-pubDone<7900){b.classList.add('pri');b.textContent='Pubblicato! ✓';b.title='Ultima pubblicazione: '+when(d)+'.';return}
@@ -702,7 +712,7 @@ $('pub').onclick=async()=>{const b=$('pub');const r=+((pubDocs.request||{}).at||
   try{const cm=await window.claude?.use('comments');let sent=false;
     if(cm&&(await cm.canSendToClaude().catch(()=>'off'))==='available'){
       try{await cm.sendToClaude({anchor:await cm.anchorFor(b),text:'Pubblica adesso: manda le ultime modifiche dell’albero (persone, date, foto) all’app dei parenti.'});sent=true}catch(e){}}
-    await db.doc('publish/request').set({at:Date.now(),sent});
+    const snapAsset=await pubSnap(true);await db.doc('publish/request').set({at:Date.now(),sent,snapshot:snapAsset||null});
     toast(sent?'Pubblicazione avviata: tra qualche minuto i parenti vedono le modifiche.':'Claude ora non è raggiungibile: le modifiche partono alle 20:00.')}
   catch(e){toast('Non sono riuscito a pubblicare. Riprova.')}
   b.disabled=false};
@@ -815,6 +825,13 @@ window.__api={people:()=>people,unions:()=>unions,photos:()=>photos,R:()=>R,full
 
 window.__appReady.then(d=>{people=d.people||{};unions=d.unions||{};photos=d.photos||{};try{const m=localStorage.getItem('fam-me');if(m&&people[m]){ME=m;center=m}}catch(e){}gotP=gotU=true;soon();photosChanged()});
 }
+</script>
+<script>
+document.getElementById('rl').onclick = async e => {
+  e.currentTarget.disabled = true;
+  try { const r = await navigator.serviceWorker?.getRegistration(); await Promise.race([r?.update(), new Promise(z => setTimeout(z, 3000))]); } catch (x) {}
+  location.reload();
+};
 </script>
 </body>
 </html>
