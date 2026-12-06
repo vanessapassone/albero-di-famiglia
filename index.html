@@ -18,7 +18,7 @@
 <script src="app.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261206102834 -->
+<!-- build 20261206104101 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -315,7 +315,8 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
   .card{left:0;right:0;bottom:0;max-height:78%;border-radius:24px 24px 0 0;padding:26px 20px 28px;border-bottom:0}
   .card::before{content:'';position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
   .card .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  body.ov-gal .ov{bottom:var(--tabs-h,70px)}
+  .ov{bottom:var(--tabs-h,70px)}
+  .lb .side{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:28px}
   .gal .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
   .gal{padding:60px 16px 24px}
   body.ov-gal .ov>.x{display:none}
