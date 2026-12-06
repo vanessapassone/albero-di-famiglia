@@ -264,12 +264,11 @@
     let big;
     try { big = await A.shrink(file, 1600, 0.85); } catch (e) { A.toast('Non riesco ad aprire questa foto. Prova con un JPEG o PNG.'); return; }
     const s = sheet('Aggiungi una foto');
-    h('p', 'meta', s, 'Tocca ogni volto per dire chi è. ' + owner() + ' guarderà la foto prima di aggiungerla.');
     const pic = h('div', 'pic sm', s); const im = h('img', '', pic); im.alt = ''; im.src = URL.createObjectURL(big);
+    const th = h('p', 'taghead', s, 'Chi c’è · '); h('span', 'acc', th, 'Tagga persone');
+    h('p', 'hint', s, 'Tocca un volto sulla foto e scrivi il nome. ' + owner() + ' guarderà la foto prima di aggiungerla.');
     const tags = [];
-    const who = h('div', 'chips', s);
-    const sync = () => { who.textContent = ''; ppl.filter(x => !tags.some(t => t.id === x)).forEach(x => A.chip(who, x, () => { ppl = ppl.filter(y => y !== x); sync(); })); };
-    tagger(pic, im, tags, sync); sync();
+    tagger(pic, im, tags, () => {});
     const fm = h('form', 'efm', s);
     field(fm, 'Didascalia', 'caption', '', 'Chi, dove, cosa succede', true).rows = 2;
     const dec = periodFields(fm, null, '');
@@ -287,13 +286,13 @@
     h('h4', '', sd, 'Aiuta con questa foto');
     if (pend.length) h('p', 'pend', sd, pend.length + (pend.length > 1 ? ' suggerimenti in attesa di ' : ' suggerimento in attesa di ') + owner());
     const row = h('div', 'row', sd);
-    const tb = h('button', 'btn', row, 'Di’ chi c’è');
+    const tb = h('button', 'btn pri tagbtn', sd, 'Tagga persone'); sd.insertBefore(tb, row);
     const cb = h('button', 'btn', row, 'Didascalia o periodo');
     const inPhoto = (f.people || []).filter(x => A.people()[x]);
     let ab = null; if (inPhoto.length) ab = h('button', 'btn', row, 'Usa come foto profilo');
     const area = h('div', '', sd);
     tb.onclick = () => {
-      area.textContent = ''; h('p', 'hint', area, 'Tocca un volto nella foto, poi scegli chi è.');
+      area.textContent = ''; h('p', 'hint', area, 'Tocca un volto sulla foto e scrivi il nome.');
       const list = []; const fm = h('form', 'efm', area);
       const { sv } = footer(fm, () => A.renderLb(), 'Invia i nomi');
       sv.disabled = true;
@@ -352,20 +351,25 @@
   const chosen = () => { try { return localStorage.getItem(ME_KEY); } catch (e) { return null; } };
   function becomeMe(id) {
     try { localStorage.setItem(ME_KEY, id); if (!myName()) localStorage.setItem(NAME_KEY, personName(id)); } catch (e) {}
-    A.closeOv(); A.setMe(id);
+    A.closeOv(); A.setMe(id); window.__app?.paintWho();
     A.toast('Ciao ' + (A.people()[id].given || personName(id)) + '! L’albero ora si apre sulla tua famiglia.');
   }
   function meRow(id, b) {
     const c = chosen();
-    if (id === A.me() && c === id) { h('p', 'hint', b, 'Sei tu. L’albero si apre sulla tua famiglia.'); return; }
+    const at = b.querySelector('.acts') || b.querySelector('.hd');
+    const put = n => { at ? at.after(n) : b.append(n); return n; };
+    if (id === A.me() && c === id) { put(h('p', 'isme', null, 'Sei tu: l’albero parte sempre da te.')); return; }
     if (id === A.me()) return;
-    const bt = h('button', 'btn', b, 'Sono io'); bt.title = 'Apri sempre l’albero sulla famiglia di questa persona';
-    bt.style.cssText = 'height:32px;font-size:13px;margin-top:16px';
-    bt.onclick = () => becomeMe(id);
+    const p = A.people()[id], nm = p.given && p.given !== '?' ? p.given : personName(id);
+    const row = put(h('p', 'isme', null, 'Sei tu ' + nm + '? '));
+    const a = h('a', '', row, 'Tocca qui'); a.href = '#'; a.setAttribute('role', 'button');
+    row.append(': l’albero partirà sempre da te.');
+    a.onclick = e => { e.preventDefault(); becomeMe(id); };
   }
   function askWho() {
     const s = sheet('Chi sei?');
-    s.closest('.ov').querySelector('.x').onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
+    const sx = s.closest('.ov').querySelector('.x'); sx.textContent = 'Salta';
+    sx.onclick = () => { try { if (chosen() === null) localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
     h('p', 'meta', s, 'Cerca il tuo nome: così l’albero si apre sulla tua famiglia. Lo fai una volta sola su questo dispositivo.');
     const box = h('div', 'search', s); box.style.cssText = 'width:100%;margin-top:14px';
     const q = h('input', '', box); q.placeholder = 'Scrivi il tuo nome…'; q.setAttribute('aria-label', 'Il tuo nome');
@@ -373,12 +377,13 @@
     A.wireSearch(q, rs, id => becomeMe(id));
     const row = h('div', 'row', s); row.style.marginTop = '16px';
     const sk = h('button', 'btn', row, 'Non ci sono nell’albero / salta');
-    sk.onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); };
-    h('p', 'hint', s, 'Puoi cambiarlo quando vuoi con “Sono io” sulla scheda di una persona.');
+    sk.onclick = () => { try { localStorage.setItem(ME_KEY, '-'); } catch (e) {} A.closeOv(); window.__app?.paintWho(); };
+    h('p', 'hint', s, 'Puoi cambiarlo quando vuoi dal cerchio in alto a destra.');
     setTimeout(() => q.focus(), 50);
   }
 
   /* ---------- hooks into the tree page ---------- */
+  window.__suggest = { askWho, mine };
   window.__hooks = {
     card(id, b) {
       if (!A || !A.people()[id]) return;
@@ -389,10 +394,19 @@
       if (pend.length) { const hd = b.querySelector('.hd'); const pp = h('p', 'pend', null, pend.length + (pend.length > 1 ? ' suggerimenti in attesa di ' : ' suggerimento in attesa di ') + owner()); hd ? hd.after(pp) : b.prepend(pp); }
       const box = h('div', 'sgx', b);
       h('h3', '', box, 'Sai qualcosa di ' + who + '?');
-      const row = h('div', 'row', box);
-      [['Correggi i dati', formEdit], ['Aggiungi un ricordo', formNote], ['Aggiungi un parente', formAdd], ['Aggiungi una foto', () => pickPhoto([id])], ['C’è un errore', formFlag]]
-        .forEach(([t, fn]) => { const bt = h('button', 'btn', row, t); bt.onclick = () => fn(id); });
       h('p', 'hint', box, 'Non cambia niente finché ' + owner() + ' non approva.');
+      const list = h('div', 'sgl', box);
+      [['Correggi i dati', 'Nome, date, luogo sbagliati o mancanti', 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3zM13.5 6.5l3 3', formEdit],
+       ['Aggiungi un ricordo', 'Una storia, un’abitudine, dove viveva', 'M5 4h14v16l-7-4-7 4z', formNote],
+       ['Aggiungi un parente', 'Un genitore, un figlio o un partner', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', formAdd],
+       ['Aggiungi una foto', 'Dal rullino del telefono', 'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', () => pickPhoto([id])],
+       ['C’è un errore', 'Es. la stessa persona compare due volte', 'M12 3l10 18H2zM12 10v5M12 18v.5', formFlag]]
+        .forEach(([t, sub, d, fn]) => {
+          const bt = h('button', '', list); bt.type = 'button';
+          const ic = h('i', '', bt); ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+          const tx = h('span', '', bt); h('b', '', tx, t); h('small', '', tx, sub); h('em', '', bt, '›');
+          bt.onclick = () => fn(id);
+        });
     },
     photo: photoHook,
     gallery(top) { if (!cfg) return; const a = h('button', 'btn pri', top, '+ Aggiungi una foto'); a.onclick = () => pickPhoto([]); }
