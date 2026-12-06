@@ -117,6 +117,66 @@
     }
     const dl = bar && [...bar.querySelectorAll('.btn')].find(b => /scarica/i.test(b.textContent));
     if (dl && innerWidth <= 600) { dl.textContent = '↓'; dl.setAttribute('aria-label', 'Scarica'); }
+    if (side && innerWidth <= 600) bottomSheet(lb, side);
+  }
+
+  /* ---------- photo details as a bottom sheet on phones: swipe up/down, scrolls inside ---------- */
+  let sheetState = 'mid';
+  function bottomSheet(lb, side) {
+    lb.classList.add('bsx'); side.classList.add('bs');
+    const grab = document.createElement('div'); grab.className = 'grab'; grab.setAttribute('role', 'button');
+    grab.setAttribute('aria-label', 'Allarga o riduci'); grab.innerHTML = '<i></i>'; side.prepend(grab);
+    const stage = lb.querySelector('.stage');
+    const H = () => lb.clientHeight;
+    const sizes = () => ({ low: 132, mid: Math.round(H() * 0.44), high: Math.round(H() * 0.86) });
+    const set = (px, anim) => {
+      px = Math.max(96, Math.min(H() - 60, px));
+      lb.classList.toggle('drag', !anim);
+      lb.style.setProperty('--sh', px + 'px');
+      lb.style.setProperty('--imh', Math.max(80, H() - px - 70) + 'px');
+    };
+    const go = (st) => { sheetState = st; lb.classList.toggle('hi', st === 'high'); set(sizes()[st], true); };
+    lb.__sheet = go;
+    go(sheetState);
+    const order = ['low', 'mid', 'high'];
+    grab.onclick = () => go(sheetState === 'high' ? 'low' : sheetState === 'low' ? 'mid' : 'high');
+    // drag: on the handle always; on the content when it is at the top (pull down) or the sheet is not fully open (push up)
+    let y0 = 0, h0 = 0, t0 = 0, dragging = false, decided = false, onGrab = false;
+    side.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
+      y0 = e.touches[0].clientY; h0 = side.getBoundingClientRect().height; t0 = Date.now();
+      dragging = false; decided = false; onGrab = !!e.target.closest('.grab');
+    }, { passive: true });
+    side.addEventListener('touchmove', e => {
+      if (!y0) return;
+      const dy = e.touches[0].clientY - y0;
+      if (!decided) {
+        if (Math.abs(dy) < 6) return;
+        decided = true;
+        dragging = onGrab || (dy > 0 && side.scrollTop <= 0) || (dy < 0 && sheetState !== 'high');
+      }
+      if (!dragging) return;
+      e.preventDefault(); set(h0 - dy, false);
+    }, { passive: false });
+    const end = e => {
+      if (!y0) return; const was = dragging; y0 = 0; if (!was) return;
+      const cur = side.getBoundingClientRect().height, sz = sizes(), v = (cur - h0) / Math.max(16, Date.now() - t0);
+      let st = order.reduce((a, k) => Math.abs(sz[k] - cur) < Math.abs(sz[a] - cur) ? k : a, 'mid');
+      if (v > 0.5) st = cur > sz.mid ? 'high' : 'mid'; else if (v < -0.5) st = cur < sz.mid ? 'low' : 'mid';
+      go(st);
+    };
+    side.addEventListener('touchend', end); side.addEventListener('touchcancel', end);
+    addEventListener('resize', () => lb.isConnected && go(sheetState));
+  }
+  // "Tagga persone": lower the sheet and show what to do on top of the photo
+  function tagMode(on) {
+    const lb = A.ov.querySelector('.lb'); if (!lb) return;
+    lb.classList.toggle('tagging', !!on);
+    lb.querySelectorAll('.tagnote').forEach(n => n.remove());
+    if (!on) return;
+    const st = lb.querySelector('.stage'); const n = document.createElement('div'); n.className = 'tagnote';
+    n.textContent = 'Clicca sulla foto e inizia a digitare il nome'; st.appendChild(n);
+    if (lb.__sheet) { lb.__sheet('low'); const sd = lb.querySelector('.side'); setTimeout(() => { sd.scrollTop = sd.scrollHeight; }, 260); }
   }
 
   function start() {
@@ -125,7 +185,7 @@
     new MutationObserver(() => { photoView(); sync(); }).observe(A.ov, { childList: true });
     document.addEventListener('click', () => setTimeout(sync, 30), true);
     addEventListener('storage', paintWho);
-    window.__app = { paintWho, sync };
+    window.__app = { paintWho, sync, tagMode };
     sync();
   }
   document.addEventListener('DOMContentLoaded', () => { (window.__appReady || Promise.resolve()).then(() => setTimeout(start, 0)); });

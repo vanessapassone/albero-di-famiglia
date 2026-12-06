@@ -288,13 +288,12 @@
     const row = h('div', 'row', sd);
     const tb = h('button', 'btn pri tagbtn', sd, 'Tagga persone'); sd.insertBefore(tb, row);
     const cb = h('button', 'btn', row, 'Didascalia o periodo');
-    const inPhoto = (f.people || []).filter(x => A.people()[x]);
-    let ab = null; if (inPhoto.length) ab = h('button', 'btn', row, 'Usa come foto profilo');
     const area = h('div', '', sd);
     tb.onclick = () => {
       area.textContent = ''; h('p', 'hint', area, 'Tocca un volto sulla foto e scrivi il nome.');
       const list = []; const fm = h('form', 'efm', area);
       const { sv } = footer(fm, () => A.renderLb(), 'Invia i nomi');
+      window.__app?.tagMode?.(true);
       sv.disabled = true;
       tagger(c.pic, c.im, list, () => { sv.disabled = !list.length; sv.textContent = list.length ? 'Invia ' + list.length + (list.length > 1 ? ' nomi' : ' nome') : 'Invia i nomi'; });
       wire(fm, sv, by => submit('tag', { by, photo: pid, tags: list.map(t => t.id ? { id: t.id, x: t.x, y: t.y } : { name: t.name, x: t.x, y: t.y }) },
@@ -313,15 +312,29 @@
         return submit('photoinfo', { by, photo: pid, ...d, before: { caption: f.caption || '', date: f.date || '' }, why: cut(val(fm, 'why'), 1000) }, { photo: pid, label: 'Didascalia o periodo di una foto' });
       }, () => A.renderLb());
     };
-    if (ab) ab.onclick = () => {
-      area.textContent = ''; h('p', 'hint', area, 'Di chi deve essere la foto profilo?');
-      const fm = h('form', 'efm', area); let who = null;
-      const r2 = h('div', 'row', fm);
-      inPhoto.forEach(x => { const b = h('button', 'btn', r2, personName(x)); b.type = 'button'; b.onclick = () => { who = x; r2.querySelectorAll('.btn').forEach(y => y.classList.toggle('pri', y === b)); }; });
-      const { sv } = footer(fm, () => A.renderLb());
-      wire(fm, sv, by => { if (!who) { A.toast('Scegli prima una persona.'); return false; }
-        return submit('avatar', { by, person: who, personName: personName(who), photo: pid }, { person: who, photo: pid, label: 'Foto profilo di ' + personName(who) }); }, () => A.renderLb());
-    };
+  }
+
+  // Tap the big picture on a person's card: suggest one of their photos as profile picture
+  function formAvatar(id) {
+    const nm = personName(id);
+    const s = sheet('Foto profilo di ' + nm);
+    const list = (A.photosOf(id) || []).map(x => x[0]).filter(pid => A.photos && A.photos()[pid]);
+    if (!list.length) {
+      h('p', 'meta', s, 'Non ci sono ancora foto di ' + nm + '. Aggiungine una e ' + owner() + ' potrà usarla come foto profilo.');
+      const b = h('button', 'btn pri', s, 'Aggiungi una foto'); b.style.marginTop = '14px'; b.onclick = () => pickPhoto([id]);
+      return;
+    }
+    h('p', 'meta', s, 'Scegli la foto da usare. ' + owner() + ' la ritaglierà sul viso prima di metterla.');
+    const g = h('div', 'grid avpick', s); let who = null;
+    const fm = h('form', 'efm', s);
+    const { sv } = footer(fm, A.closeOv, 'Suggerisci questa foto'); sv.disabled = true;
+    list.forEach(pid => {
+      const f = A.photos()[pid]; const b = h('button', '', g); b.type = 'button';
+      const im = h('img', '', b); im.src = A.blob(A.okId(f.thumb) ? f.thumb : f.asset); im.alt = f.caption || ''; im.loading = 'lazy';
+      b.onclick = () => { who = pid; g.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === b)); sv.disabled = false; };
+    });
+    wire(fm, sv, by => { if (!who) { A.toast('Scegli prima una foto.'); return false; }
+      return submit('avatar', { by, person: id, personName: nm, photo: who }, { person: id, photo: who, label: 'Foto profilo di ' + nm }); }, A.closeOv);
   }
 
   /* ---------- my suggestions ---------- */
@@ -392,6 +405,10 @@
       const p = A.people()[id], who = p.given && p.given !== '?' ? p.given : personName(id);
       const pend = pendingFor('person', id);
       if (pend.length) { const hd = b.querySelector('.hd'); const pp = h('p', 'pend', null, pend.length + (pend.length > 1 ? ' suggerimenti in attesa di ' : ' suggerimento in attesa di ') + owner()); hd ? hd.after(pp) : b.prepend(pp); }
+      const big = b.querySelector('.hd .big');
+      if (big) { big.classList.add('sugav'); big.setAttribute('role', 'button'); big.tabIndex = 0; big.title = 'Suggerisci una foto profilo';
+        big.setAttribute('aria-label', 'Suggerisci una foto profilo per ' + who); big.onclick = () => formAvatar(id);
+        big.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); formAvatar(id); } }; }
       const box = h('div', 'sgx', b);
       h('h3', '', box, 'Sai qualcosa di ' + who + '?');
       h('p', 'hint', box, 'Non cambia niente finché ' + owner() + ' non approva.');
