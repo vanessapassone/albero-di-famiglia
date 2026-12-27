@@ -209,10 +209,28 @@
     if (lb.__sheet) { lb.__sheet('low'); const sd = lb.querySelector('.side'); setTimeout(() => { sd.scrollTop = sd.scrollHeight; }, 260); }
   }
 
+  // Keep name labels on a photo inside the picture (a face near the edge cut its name off).
+  function tagsInside() {
+    let queued = false;
+    const fit = () => {
+      queued = false;
+      document.querySelectorAll('.tg').forEach(t => {
+        const box = t.offsetParent, l = t.lastElementChild; if (!box || !l || l === t.firstElementChild) return;
+        l.style.transform = '';
+        const r = l.getBoundingClientRect(), b = box.getBoundingClientRect();
+        const dx = r.left < b.left + 4 ? b.left + 4 - r.left : r.right > b.right - 4 ? b.right - 4 - r.right : 0;
+        if (dx) l.style.transform = `translateX(${Math.round(dx)}px)`;
+      });
+    };
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(fit); } };
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+    addEventListener('resize', later);
+  }
+
   function start() {
     A = window.__api; if (!A || !A.famView) return;
     A.lineFromCenter && A.lineFromCenter(true);
-    topBar(); zoomBar(); tabBar(); cardSheet();
+    topBar(); zoomBar(); tabBar(); cardSheet(); tagsInside();
     new MutationObserver(() => { photoView(); sync(); }).observe(A.ov, { childList: true });
     document.addEventListener('click', () => setTimeout(sync, 30), true);
     addEventListener('storage', paintWho);
