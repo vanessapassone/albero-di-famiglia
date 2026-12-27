@@ -106,7 +106,7 @@
     const c = $('card'); if (innerWidth > 600) return;
     const peek = () => { const hd = c.querySelector('.hd'); const v = Math.round(Math.min(170, Math.max(96, hd ? hd.offsetTop + hd.offsetHeight + 18 : 120))); c.__peek = v; c.style.setProperty('--peek', v + 'px'); return v; };
     cardLow = on => { peek(); c.classList.toggle('low', !!on); c.scrollTop = 0; setTimeout(() => A.cam(), 30); };
-    new MutationObserver(() => { if (!c.classList.contains('on')) c.classList.remove('low'); }).observe(c, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (!c.classList.contains('on') && c.classList.contains('low')) c.classList.remove('low'); }).observe(c, { attributes: true, attributeFilter: ['class'] });
     let y0 = 0, dy = 0, t0 = 0, drag = false, decided = false;
     c.addEventListener('touchstart', e => {
       if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
