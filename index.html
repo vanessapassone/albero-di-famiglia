@@ -18,7 +18,7 @@
 <script src="app.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261227200719 -->
+<!-- build 20261227201528 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -355,6 +355,9 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
 .avpick button img{width:100%;height:100%;object-fit:cover;display:block}
 .avpick button.on{border-color:var(--acc)}
 @media(max-width:600px){.lb.bsx.hi .stage .nav,.lb.bsx.hi .stage .tg{display:none}}
+
+.efm label.avopt{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px;margin:6px 0 2px;font-size:15px;font-weight:600;color:var(--ink);text-align:left}
+.efm label.avopt input{width:22px!important;height:22px;flex:none;accent-color:var(--acc);margin:0;padding:0}
 </style>
 </head>
 <body>
@@ -988,9 +991,10 @@ function renderItem(s,sid,it){const c=h('div','sg',s);const top=h('div','sgh',c)
   else if(it.kind==='photo'){const fl=(it.files||[])[0];if(!fl||!okId(fl.asset)){h('p','meta',c,'La foto non è arrivata. Chiedi di rimandarla.')}else{const tags=cleanTags(it.tags);tagPreview(c,{asset:fl.asset,tags:[]},tags);
     const f=fieldRows(c,[{key:'caption',label:'Didascalia',now:'',val:str(it.caption,500)},{key:'date',label:'Data',now:'',val:str(it.date,40)},{key:'decade',label:'Periodo',now:'',val:okDec(it.decade)??decOf({date:str(it.date,40)}),dec:true}]);const st=tagRows(c,tags);
     const also=(Array.isArray(it.people)?it.people:[]).filter(x=>okDocId(x)&&people[x]&&!tags.some(t=>t.id===x));if(also.length){h('p','meta',c,'Dice che ci sono anche:');const w=h('div','chips',c);also.forEach(x=>chip(w,x))}
+    const AV=okDocId(it.avatarFor)&&people[it.avatarFor]?it.avatarFor:null;let avCb=null;if(AV){const lb=h('label','',c);lb.style.cssText='display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:600';avCb=h('input','',lb);avCb.type='checkbox';avCb.checked=true;lb.append('Usala anche come foto profilo di '+full(people[AV]))}
     get=async()=>{const keep=st.filter(x=>x.cb.checked);const tg=[],pp=[...also],nm=[];keep.forEach(t=>{if(t.id){if(!tg.some(z=>z.id===t.id))tg.push({id:t.id,x:t.x,y:t.y});if(!pp.includes(t.id))pp.push(t.id)}else nm.push({name:t.name,x:t.x,y:t.y})});
       const d={asset:fl.asset,thumb:okId(fl.thumb)?fl.thumb:fl.asset,caption:f[0].cb.checked?f[0].inp.value.trim():'',date:f[1].cb.checked?f[1].inp.value.trim():'',decade:f[2].cb.checked?fval(f[2]):null,people:pp,tags:tg,names:nm,added:Date.now(),by:str(it.by,80),source:'Da '+(str(it.by,80)||'famiglia')};
-      await ddoc('photos/'+('s'+sid).slice(0,40)).set(d);return 'approved'}}}
+      await ddoc('photos/'+('s'+sid).slice(0,40)).set(d);if(AV&&avCb&&avCb.checked&&people[AV]){try{const t=tg.find(z=>z.id===AV);const r=await fetch(blob(fl.asset));const sq=await squareBlob(await r.blob(),t?t.x:.5,t?t.y:.4,t?.34:.7);const U=await assets.upload(sq,{type:'image/jpeg'});await ddoc('people/'+AV).update({avatar:U.id})}catch(e){console.warn('avatar',e)}}return 'approved'}}}
   else h('p','meta',c,'Tipo di suggerimento sconosciuto.');
   decideRow(c,sid,it,get)}
 function note(c,lead,t){const n=h('p','note',c);if(lead)h('small','',n,lead);n.appendChild(document.createTextNode(str(t)))}

@@ -52,6 +52,7 @@
     A.h('h2', '', s, p ? 'Ciao ' + (p.given && p.given !== '?' ? p.given : A.full(p)) : 'Chi sei?');
     A.h('p', 'meta', s, p ? 'Su questo telefono l’albero parte da te.' : 'Dicci chi sei e l’albero partirà dalla tua famiglia.');
     if (p) { const b = A.h('button', 'btn', s, 'Apri la mia scheda'); b.onclick = () => { A.closeOv(); A.select(id); }; }
+    if (p && window.__suggest && window.__suggest.avatar && $('mine')) { const b = A.h('button', 'btn', s, 'Cambia la mia foto profilo'); b.onclick = () => { A.closeOv(); window.__suggest.avatar(id); }; }
     if ($('mine')) { const b = A.h('button', 'btn', s, 'I miei suggerimenti'); b.onclick = () => $('mine').click(); }
     if (window.__suggest && window.__suggest.askWho) { const b = A.h('button', 'btn', s, p ? 'Non sono io: cambia' : 'Scegli chi sei'); b.onclick = () => window.__suggest.askWho(); }
   }
