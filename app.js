@@ -210,7 +210,7 @@
     if (lb.__sheet) { lb.__sheet('low'); const sd = lb.querySelector('.side'); setTimeout(() => { sd.scrollTop = sd.scrollHeight; }, 260); }
   }
 
-  // Keep name labels on a photo inside the picture (a face near the edge cut its name off).
+  // Keep name labels, and the box for typing a name, inside the picture.
   function tagsInside() {
     let queued = false;
     const fit = () => {
@@ -221,6 +221,17 @@
         const r = l.getBoundingClientRect(), b = box.getBoundingClientRect();
         const dx = r.left < b.left + 4 ? b.left + 4 - r.left : r.right > b.right - 4 ? b.right - 4 - r.right : 0;
         if (dx) l.style.transform = `translateX(${Math.round(dx)}px)`;
+      });
+      // The "Chi è?" box that opens where you tap: keep it on the photo too.
+      document.querySelectorAll('.pop').forEach(pp => {
+        const box = pp.offsetParent; if (!box) return;
+        const b = box.getBoundingClientRect(), room = b.width - 8;
+        pp.style.transform = ''; pp.style.width = '';
+        if (pp.getBoundingClientRect().width > room) pp.style.width = Math.max(160, room) + 'px';
+        const r = pp.getBoundingClientRect();
+        const lo = Math.max(b.left, 0) + 4, hi = Math.min(b.right, innerWidth) - 4;
+        const dx = r.left < lo ? lo - r.left : r.right > hi ? hi - r.right : 0;
+        if (dx) pp.style.transform = `translate(calc(-50% + ${Math.round(dx)}px),10px)`;
       });
     };
     const later = () => { if (!queued) { queued = true; requestAnimationFrame(fit); } };
