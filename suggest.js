@@ -218,10 +218,10 @@
 
   /* ---------- photos ---------- */
   let fileIn = null;
-  function pickPhoto(ppl) {
+  function pickPhoto(ppl, avatarFor) {
     if (!fileIn) { fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.hidden = true; document.body.appendChild(fileIn); }
     fileIn.value = '';
-    fileIn.onchange = () => { const f = fileIn.files[0]; if (f) photoForm(f, ppl); };
+    fileIn.onchange = () => { const f = fileIn.files[0]; if (f) photoForm(f, ppl, avatarFor); };
     fileIn.click();
   }
   // Click on a face to tag it. Picks someone in the tree, or keeps a typed name.
@@ -260,7 +260,7 @@
     const x = h('button', 'btn x', ov, 'Chiudi'); x.onclick = A.closeOv;
     const s = h('div', 'sheet', ov); h('h2', '', s, title); return s;
   }
-  async function photoForm(file, ppl) {
+  async function photoForm(file, ppl, avatarFor) {
     let big;
     try { big = await A.shrink(file, 1600, 0.85); } catch (e) { A.toast('Non riesco ad aprire questa foto. Prova con un JPEG o PNG.'); return; }
     const s = sheet('Aggiungi una foto');
@@ -272,11 +272,17 @@
     const fm = h('form', 'efm', s);
     field(fm, 'Didascalia', 'caption', '', 'Chi, dove, cosa succede', true).rows = 2;
     const dec = periodFields(fm, null, '');
+    let avCb = null;
+    if (avatarFor && A.people()[avatarFor]) {
+      const lb = h('label', 'avopt', fm); avCb = h('input', '', lb); avCb.type = 'checkbox'; avCb.checked = true;
+      lb.append(' Usala come foto profilo di ' + personName(avatarFor));
+    }
     const { sv } = footer(fm, A.closeOv);
     wire(fm, sv, by => {
+      const av = avCb && avCb.checked ? avatarFor : null;
       const tg = tags.map(t => t.id ? { id: t.id, x: t.x, y: t.y } : { name: t.name, x: t.x, y: t.y });
-      return submit('photo', { by, caption: cut(val(fm, 'caption'), 500), date: cut(val(fm, 'date'), 40), decade: dec.get(), tags: tg, people: ppl.slice(), file: 0 },
-        { photo: null, person: ppl[0] || null, label: 'Foto nuova' + (val(fm, 'caption') ? ': ' + cut(val(fm, 'caption'), 60) : '') }, [big]);
+      return submit('photo', { by, caption: cut(val(fm, 'caption'), 500), date: cut(val(fm, 'date'), 40), decade: dec.get(), tags: tg, people: ppl.slice(), file: 0, ...(av ? { avatarFor: av } : {}) },
+        { photo: null, person: ppl[0] || null, label: (av ? 'Foto profilo di ' + personName(av) : 'Foto nuova') + (val(fm, 'caption') ? ': ' + cut(val(fm, 'caption'), 60) : '') }, [big]);
     }, A.closeOv);
   }
   function photoHook(pid, c) {
@@ -319,12 +325,12 @@
     const nm = personName(id);
     const s = sheet('Foto profilo di ' + nm);
     const list = (A.photosOf(id) || []).map(x => x[0]).filter(pid => A.photos && A.photos()[pid]);
+    const up = h('button', 'btn pri', s, 'Scegli una foto dal telefono'); up.type = 'button'; up.style.margin = '4px 0 14px'; up.onclick = () => pickPhoto([id], id);
     if (!list.length) {
-      h('p', 'meta', s, 'Non ci sono ancora foto di ' + nm + '. Aggiungine una e ' + owner() + ' potrà usarla come foto profilo.');
-      const b = h('button', 'btn pri', s, 'Aggiungi una foto'); b.style.marginTop = '14px'; b.onclick = () => pickPhoto([id]);
+      h('p', 'meta', s, 'Non ci sono ancora foto di ' + nm + ' nell’albero. Scegline una dal telefono: ' + owner() + ' la guarderà prima di metterla.');
       return;
     }
-    h('p', 'meta', s, 'Scegli la foto da usare. ' + owner() + ' la ritaglierà sul viso prima di metterla.');
+    h('p', 'meta', s, 'Oppure scegli una foto che è già nell’albero. ' + owner() + ' la ritaglierà sul viso prima di metterla.');
     const g = h('div', 'grid avpick', s); let who = null;
     const fm = h('form', 'efm', s);
     const { sv } = footer(fm, A.closeOv, 'Suggerisci questa foto'); sv.disabled = true;
@@ -396,7 +402,7 @@
   }
 
   /* ---------- hooks into the tree page ---------- */
-  window.__suggest = { askWho, mine };
+  window.__suggest = { askWho, mine, avatar: id => cfg && formAvatar(id) };
   window.__hooks = {
     card(id, b) {
       if (!A || !A.people()[id]) return;
