@@ -106,7 +106,7 @@
     const c = $('card'); if (innerWidth > 600) return;
     const peek = () => { const hd = c.querySelector('.hd'); const v = Math.round(Math.min(170, Math.max(96, hd ? hd.offsetTop + hd.offsetHeight + 18 : 120))); c.__peek = v; c.style.setProperty('--peek', v + 'px'); return v; };
     cardLow = on => { peek(); c.classList.toggle('low', !!on); c.scrollTop = 0; setTimeout(() => A.cam(), 30); };
-    new MutationObserver(() => { if (!c.classList.contains('on')) c.classList.remove('low'); }).observe(c, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (!c.classList.contains('on') && c.classList.contains('low')) c.classList.remove('low'); }).observe(c, { attributes: true, attributeFilter: ['class'] });
     let y0 = 0, dy = 0, t0 = 0, drag = false, decided = false;
     c.addEventListener('touchstart', e => {
       if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
@@ -209,10 +209,28 @@
     if (lb.__sheet) { lb.__sheet('low'); const sd = lb.querySelector('.side'); setTimeout(() => { sd.scrollTop = sd.scrollHeight; }, 260); }
   }
 
+  // Keep name labels on a photo inside the picture (a face near the edge cut its name off).
+  function tagsInside() {
+    let queued = false;
+    const fit = () => {
+      queued = false;
+      document.querySelectorAll('.tg').forEach(t => {
+        const box = t.offsetParent, l = t.lastElementChild; if (!box || !l || l === t.firstElementChild) return;
+        l.style.transform = '';
+        const r = l.getBoundingClientRect(), b = box.getBoundingClientRect();
+        const dx = r.left < b.left + 4 ? b.left + 4 - r.left : r.right > b.right - 4 ? b.right - 4 - r.right : 0;
+        if (dx) l.style.transform = `translateX(${Math.round(dx)}px)`;
+      });
+    };
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(fit); } };
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+    addEventListener('resize', later);
+  }
+
   function start() {
     A = window.__api; if (!A || !A.famView) return;
     A.lineFromCenter && A.lineFromCenter(true);
-    topBar(); zoomBar(); tabBar(); cardSheet();
+    topBar(); zoomBar(); tabBar(); cardSheet(); tagsInside();
     new MutationObserver(() => { photoView(); sync(); }).observe(A.ov, { childList: true });
     document.addEventListener('click', () => setTimeout(sync, 30), true);
     addEventListener('storage', paintWho);

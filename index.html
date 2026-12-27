@@ -18,7 +18,7 @@
 <script src="app.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261227194443 -->
+<!-- build 20261227200719 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -200,7 +200,9 @@ body{-webkit-tap-highlight-color:transparent}
 
 /* top bar: ↻ · logo + title/count · (desktop: switch, search, photos) · your initials */
 header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))}
-#rl{order:-3}
+#rl{order:-3;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;width:auto!important;min-width:44px;padding:2px 6px!important}
+#rl span{font-size:17px}
+#rl small{font-size:9px;font-weight:600;margin-top:2px;letter-spacing:.01em}
 .ttl{order:-2;display:flex;align-items:center;gap:10px;min-width:0}
 .ttl .mark{width:34px;height:34px;border-radius:10px;background:var(--acc) url(icons/glyph.svg) center/62% no-repeat;flex:none}
 .ttl .tw{display:flex;flex-direction:column;min-width:0}
@@ -365,7 +367,7 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
     <div class="results" id="res" role="listbox"></div>
   </div>
   <div class="tools">
-    <button class="btn" id="rl" aria-label="Ricarica" title="Ricarica">&#8635;</button>
+    <button class="btn" id="rl" aria-label="Aggiorna" title="Aggiorna"><span>&#8635;</span><small>Aggiorna</small></button>
     <button class="btn" id="zout" aria-label="Rimpicciolisci">&minus;</button>
     <button class="btn" id="zin" aria-label="Ingrandisci">+</button>
     <button class="btn" id="fit">Tutto l’albero</button>
