@@ -86,7 +86,7 @@
     const box = A.h('div', 'search', s); box.style.cssText = 'width:100%;margin-top:14px';
     const q = A.h('input', '', box); q.type = 'search'; q.placeholder = 'Cerca qualcuno…'; q.setAttribute('aria-label', 'Cerca qualcuno');
     const rs = A.h('div', 'results', box);
-    A.wireSearch(q, rs, id => { A.closeOv(); A.select(id); setTimeout(sync, 30); });
+    A.wireSearch(q, rs, id => { A.closeOv(); if (A.mode() === 'all') A.famView(id); A.select(id); cardLow(true); setTimeout(sync, 30); });
     setTimeout(() => q.focus(), 50);
   }
   function sync() {
@@ -98,6 +98,36 @@
     tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
     const seg = document.querySelector('.seg');
     if (seg) { $('me').classList.toggle('on', A.mode() !== 'all'); $('fit').classList.toggle('on', A.mode() === 'all'); }
+  }
+
+  /* ---------- person card as a bottom sheet on phones: pull down to see the tree, pull up or tap to read ---------- */
+  let cardLow = () => {};
+  function cardSheet() {
+    const c = $('card'); if (innerWidth > 600) return;
+    const peek = () => { const hd = c.querySelector('.hd'); const v = Math.round(Math.min(170, Math.max(96, hd ? hd.offsetTop + hd.offsetHeight + 18 : 120))); c.__peek = v; c.style.setProperty('--peek', v + 'px'); return v; };
+    cardLow = on => { peek(); c.classList.toggle('low', !!on); c.scrollTop = 0; setTimeout(() => A.cam(), 30); };
+    new MutationObserver(() => { if (!c.classList.contains('on')) c.classList.remove('low'); }).observe(c, { attributes: true, attributeFilter: ['class'] });
+    let y0 = 0, dy = 0, t0 = 0, drag = false, decided = false;
+    c.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); drag = false; decided = false;
+    }, { passive: true });
+    c.addEventListener('touchmove', e => {
+      if (!y0) return; dy = e.touches[0].clientY - y0;
+      const low = c.classList.contains('low');
+      if (!decided) { if (Math.abs(dy) < 6) return; decided = true; drag = low || (dy > 0 && c.scrollTop <= 0); if (drag) peek(); }
+      if (!drag) return;
+      e.preventDefault(); c.classList.add('drag');
+      const max = c.offsetHeight - c.__peek, t = Math.max(0, Math.min(max, (low ? max : 0) + dy));
+      c.style.transform = 'translateY(' + t + 'px)';
+    }, { passive: false });
+    const end = () => {
+      if (!y0) return; y0 = 0; c.classList.remove('drag'); c.style.transform = '';
+      if (!drag) return; const v = dy / Math.max(16, Date.now() - t0), low = c.classList.contains('low');
+      if (!low && (dy > 70 || v > 0.5)) cardLow(true); else if (low && (dy < -40 || v < -0.5)) cardLow(false);
+    };
+    c.addEventListener('touchend', end); c.addEventListener('touchcancel', end);
+    c.addEventListener('click', e => { if (c.classList.contains('low') && !e.target.closest('button,a,input')) { e.stopPropagation(); cardLow(false); } }, true);
   }
 
   /* ---------- single photo: names switch in the details panel ---------- */
@@ -181,7 +211,8 @@
 
   function start() {
     A = window.__api; if (!A || !A.famView) return;
-    topBar(); zoomBar(); tabBar();
+    A.lineFromCenter && A.lineFromCenter(true);
+    topBar(); zoomBar(); tabBar(); cardSheet();
     new MutationObserver(() => { photoView(); sync(); }).observe(A.ov, { childList: true });
     document.addEventListener('click', () => setTimeout(sync, 30), true);
     addEventListener('storage', paintWho);
