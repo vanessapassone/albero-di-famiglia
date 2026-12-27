@@ -18,7 +18,7 @@
 <script src="app.js"></script>
 
 <title>Albero genealogico</title>
-<!-- build 20261227201528 -->
+<!-- build 20261227201959 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -358,6 +358,23 @@ header{gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))
 
 .efm label.avopt{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px;margin:6px 0 2px;font-size:15px;font-weight:600;color:var(--ink);text-align:left}
 .efm label.avopt input{width:22px!important;height:22px;flex:none;accent-color:var(--acc);margin:0;padding:0}
+
+/* Phone top bar, option E (her pick 2026-12-27): no bar, three floating buttons over the tree */
+@media(max-width:600px){
+  header{position:absolute;top:0;left:0;right:0;z-index:6;background:transparent!important;border:0!important;box-shadow:none!important;
+    pointer-events:none;justify-content:space-between;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+  header>*{pointer-events:auto}
+  header .grow{display:none!important}
+  #rl,#who{width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;box-shadow:0 2px 12px rgba(20,22,26,.16)}
+  #rl{padding:0!important;background:var(--panel)!important;border:0!important}
+  #rl small{display:none}
+  #rl span{font-size:20px}
+  #who{font-size:15px}
+  .ttl{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));height:44px;padding:0 16px;border-radius:22px;
+    background:var(--panel);box-shadow:0 2px 12px rgba(20,22,26,.16);max-width:calc(100% - 140px)}
+  .ttl h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ttl .count{display:none}
+}
 </style>
 </head>
 <body>
