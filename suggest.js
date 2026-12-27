@@ -102,7 +102,8 @@
     saveSent(sent().concat([{ sid, kind, at: obj.at, state: 'queued', ...rec }]));
     await flush();
     const ok = sent().find(x => x.sid === sid).state === 'sent';
-    A.toast(ok ? 'Grazie! ' + owner() + ' lo guarderà.' : 'Salvato su questo dispositivo. Verrà inviato quando torni online.');
+    const av = kind === 'avatar' || data.avatarFor;
+    A.toast(ok ? (av ? 'Grazie! La nuova foto profilo arriverà a tutti entro un giorno.' : 'Grazie! ' + owner() + ' lo guarderà.') : 'Salvato su questo dispositivo. Verrà inviato quando torni online.');
   }
   window.addEventListener('online', () => flush());
 
@@ -122,12 +123,12 @@
     const fm = h('form', 'efm', b);
     return { b, fm, back: () => A.renderCard(id) };
   }
-  function footer(fm, onBack, label) {
+  function footer(fm, onBack, label, hint) {
     const nm = field(fm, 'Il tuo nome', 'by', myName(), 'Così ' + owner() + ' sa chi l’ha mandato');
     nm.required = true; nm.autocomplete = 'name';
-    h('p', 'hint', fm, owner() + ' controlla ogni suggerimento prima che compaia nell’albero.');
+    const hp = h('p', 'hint', fm, hint || owner() + ' controlla ogni suggerimento prima che compaia nell’albero.');
     const row = h('div', 'row', fm);
-    const sv = h('button', 'btn pri', row, label || 'Invia a ' + owner()); sv.type = 'submit';
+    const sv = h('button', 'btn pri', row, label || 'Invia a ' + owner()); sv.type = 'submit'; sv.hintEl = hp;
     const cn = h('button', 'btn', row, 'Annulla'); cn.type = 'button'; cn.onclick = onBack;
     return { nm, sv };
   }
@@ -266,7 +267,7 @@
     const s = sheet('Aggiungi una foto');
     const pic = h('div', 'pic sm', s); const im = h('img', '', pic); im.alt = ''; im.src = URL.createObjectURL(big);
     const th = h('p', 'taghead', s, 'Chi c’è · '); h('span', 'acc', th, 'Tagga persone');
-    h('p', 'hint', s, 'Tocca un volto sulla foto e scrivi il nome. ' + owner() + ' guarderà la foto prima di aggiungerla.');
+    h('p', 'hint', s, avatarFor ? 'Se vuoi, tocca un volto sulla foto e scrivi il nome.' : 'Tocca un volto sulla foto e scrivi il nome. ' + owner() + ' guarderà la foto prima di aggiungerla.');
     const tags = [];
     tagger(pic, im, tags, () => {});
     const fm = h('form', 'efm', s);
@@ -277,7 +278,8 @@
       const lb = h('label', 'avopt', fm); avCb = h('input', '', lb); avCb.type = 'checkbox'; avCb.checked = true;
       lb.append(' Usala come foto profilo di ' + personName(avatarFor));
     }
-    const { sv } = footer(fm, A.closeOv);
+    const { sv } = footer(fm, A.closeOv, avCb ? 'Invia' : null);
+    if (avCb) { const upd = () => { sv.hintEl.textContent = avCb.checked ? 'La foto profilo cambia per tutti entro un giorno. ' + owner() + ' deciderà se aggiungerla anche tra le foto.' : owner() + ' controlla ogni suggerimento prima che compaia nell’albero.'; }; avCb.onchange = upd; upd(); }
     wire(fm, sv, by => {
       const av = avCb && avCb.checked ? avatarFor : null;
       const tg = tags.map(t => t.id ? { id: t.id, x: t.x, y: t.y } : { name: t.name, x: t.x, y: t.y });
@@ -327,13 +329,13 @@
     const list = (A.photosOf(id) || []).map(x => x[0]).filter(pid => A.photos && A.photos()[pid]);
     const up = h('button', 'btn pri', s, 'Scegli una foto dal telefono'); up.type = 'button'; up.style.margin = '4px 0 14px'; up.onclick = () => pickPhoto([id], id);
     if (!list.length) {
-      h('p', 'meta', s, 'Non ci sono ancora foto di ' + nm + ' nell’albero. Scegline una dal telefono: ' + owner() + ' la guarderà prima di metterla.');
+      h('p', 'meta', s, 'Non ci sono ancora foto di ' + nm + ' nell’albero. Scegline una dal telefono.');
       return;
     }
-    h('p', 'meta', s, 'Oppure scegli una foto che è già nell’albero. ' + owner() + ' la ritaglierà sul viso prima di metterla.');
+    h('p', 'meta', s, 'Oppure scegli una foto che è già nell’albero. La ritagliamo sul viso e la vedranno tutti entro un giorno.');
     const g = h('div', 'grid avpick', s); let who = null;
     const fm = h('form', 'efm', s);
-    const { sv } = footer(fm, A.closeOv, 'Suggerisci questa foto'); sv.disabled = true;
+    const { sv } = footer(fm, A.closeOv, 'Usa questa foto', 'La nuova foto profilo arriverà a tutti entro un giorno, senza aspettare ' + owner() + '.'); sv.disabled = true;
     list.forEach(pid => {
       const f = A.photos()[pid]; const b = h('button', '', g); b.type = 'button';
       const im = h('img', '', b); im.src = A.blob(A.okId(f.thumb) ? f.thumb : f.asset); im.alt = f.caption || ''; im.loading = 'lazy';
@@ -412,8 +414,8 @@
       const pend = pendingFor('person', id);
       if (pend.length) { const hd = b.querySelector('.hd'); const pp = h('p', 'pend', null, pend.length + (pend.length > 1 ? ' suggerimenti in attesa di ' : ' suggerimento in attesa di ') + owner()); hd ? hd.after(pp) : b.prepend(pp); }
       const big = b.querySelector('.hd .big');
-      if (big) { big.classList.add('sugav'); big.setAttribute('role', 'button'); big.tabIndex = 0; big.title = 'Suggerisci una foto profilo';
-        big.setAttribute('aria-label', 'Suggerisci una foto profilo per ' + who); big.onclick = () => formAvatar(id);
+      if (big) { big.classList.add('sugav'); big.setAttribute('role', 'button'); big.tabIndex = 0; big.title = 'Cambia la foto profilo';
+        big.setAttribute('aria-label', 'Cambia la foto profilo di ' + who); big.onclick = () => formAvatar(id);
         big.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); formAvatar(id); } }; }
       const box = h('div', 'sgx', b);
       h('h3', '', box, 'Sai qualcosa di ' + who + '?');
